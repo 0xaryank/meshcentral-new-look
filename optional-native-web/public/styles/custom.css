@@ -1,0 +1,127 @@
+/* The optional assets are installed only while New Look owns native appearance.
+   Prevent the default login layout from painting while its preferences load.
+   If scripting is disabled or fails, the native form becomes visible again. */
+html:has(body#body.login:not(.mcd-auth,.mcd-login-release)){background:#000}
+html.mcd-login-seed-light:has(body#body.login:not(.mcd-auth,.mcd-login-release)){background:#fff}
+body#body.login:not(.mcd-auth,.mcd-login-release){visibility:hidden;animation:mcd-login-fail-open 0s 6s forwards}
+@keyframes mcd-login-fail-open{to{visibility:visible}}
+html:has(body#body.login:not(.mcd-auth,.mcd-login-release))::after{content:"";position:fixed;top:50%;left:calc(50% - 54px);width:108px;height:2px;background:#8886;border-radius:999px;animation:mcd-login-loader-expire 0s 6s forwards}
+@keyframes mcd-login-loader-expire{to{visibility:hidden}}
+/* MeshCentral 1.3.2 sign-in appearance preview, native forms untouched. */
+body#body.login.mcd-auth {
+ background: radial-gradient(ellipse 440px 320px at 50% 44%, rgba(16,37,74,.20), transparent 76%), var(--mcd-auth-canvas,#000) !important;
+ color:#edf0f2 !important; min-height:100vh; font:14px/1.45 "Segoe UI",system-ui,sans-serif;
+}
+body.mcd-auth #backgroundImage{inset:0!important;width:100%!important;height:100%!important;background-image:none!important;background-size:cover!important;background-position:center!important;opacity:1!important}
+body.mcd-auth #centralTable{width:100%!important;height:100vh!important;border-collapse:collapse!important;margin:0 auto}
+body.mcd-auth #logincell{text-align:center!important;vertical-align:middle!important;padding:0 12px 60px!important}
+body.mcd-auth #logincell>.mcd-original-brand{display:none!important}
+body.mcd-auth :is(#loginpanel,#tokenpanel,#createpanel,#resetpanel,#resettokenpanel,#resetpasswordpanel,#checkemailpanel,#waitpushpanel){
+ box-sizing:border-box!important; width:min(440px,calc(100vw - 24px))!important;max-width:100%!important;
+ padding:24px 30px 25px!important;margin:0 auto!important;
+ border:0!important;border-radius:0!important;
+ background:transparent!important;
+ backdrop-filter:none!important;box-shadow:none!important;
+ color:#edf0f2!important;text-align:left!important;
+}
+body.mcd-auth .mcd-brand{font-size:12px;font-weight:500;line-height:16px;color:#9ca5ae;margin:0 0 6px;text-align:left}
+body.mcd-auth .mcd-auth-heading{font-size:21px;line-height:1.25;font-weight:650;letter-spacing:-.35px;margin:0 0 16px;color:#edf0f2;text-align:left;text-wrap:balance}
+body.mcd-auth :is(#loginpanelform,#tokenpanelform) table {border-collapse:collapse!important;width:100%!important;text-align:left!important}
+body.mcd-auth :is(#loginpanelform,#tokenpanelform) td{padding:0 0 8px!important;text-align:inherit}
+/* Slightly roomier credential rows; preserve native controls and form structure. */
+body.mcd-auth #loginpanelform td:has(> :is(#username,#password)){padding-bottom:14px!important}
+body.mcd-auth :is(#username,#password,#tokenInput){box-sizing:border-box!important;width:100%!important;height:40px!important;padding:8px 12px!important;border:1px solid rgba(255,255,255,.13)!important;border-radius:6px!important;background:rgba(0,0,0,.42)!important;backdrop-filter:blur(16px) saturate(1.1);color:#edf0f2!important;outline:none!important;font:inherit!important}
+body.mcd-auth :is(#username,#password,#tokenInput)::placeholder{color:#89939d!important}
+body.mcd-auth :is(#username,#password,#tokenInput):focus{border-color:var(--mcd-auth-focus,#5489f8)!important;outline:2px solid color-mix(in srgb,var(--mcd-auth-focus,#5489f8) 30%,transparent)!important}
+body.mcd-auth #tokenInput{text-align:center;font-size:22px!important;letter-spacing:10px!important;height:47px!important}
+body.mcd-auth :is(#loginButton,#tokenOkButton,#createButton,#eresetButton,#resetTokenOkButton,#resetPassButton,#checkEmailButton){width:100%!important;min-height:42px!important;padding:8px 12px!important;border:1px solid rgba(78,119,227,.25)!important;border-radius:6px!important;background:var(--mcd-auth-gradient,linear-gradient(105deg,#34495A,#536B7C))!important;color:var(--mcd-auth-button-ink,#fff)!important;font:600 14px/1.4 "Segoe UI",system-ui,sans-serif!important;cursor:pointer!important}
+body.mcd-auth input:disabled{opacity:.55!important;cursor:not-allowed!important}
+body.mcd-auth :is(#resetAccountDiv,#newAccountDiv,#showPassHintLink,#authStrategies,#tokenInputRememberLabel){font-size:12px!important;color:#b8c2cc!important}
+body.mcd-auth :is(#loginpanel,#tokenpanel,#createpanel,#resetpanel,#resettokenpanel,#resetpasswordpanel,#checkemailpanel,#waitpushpanel) a{color:#9bbaff!important;text-decoration:none}
+body.mcd-auth :is(#message1,#message4){font-size:12px!important;line-height:1.45!important}
+body.mcd-auth #flink {font-size:11px!important;}
+body.mcd-auth #flink a{color:#9da6ae!important;}
+body.mcd-auth #welcomeTextRow:has(#welcomeText:empty){display:none!important}
+@media(max-width:480px){body.mcd-auth #logincell{padding:0 10px 30px!important}body.mcd-auth :is(#loginpanel,#tokenpanel,#createpanel,#resetpanel,#resettokenpanel,#resetpasswordpanel,#checkemailpanel,#waitpushpanel){padding:20px!important}}
+
+
+/* Hide the visual scrollbar on the native sign-in pages without disabling scroll. */
+html:has(body.mcd-auth), body.mcd-auth, body.mcd-auth * { scrollbar-width: none !important; scrollbar-color: auto !important; }
+html:has(body.mcd-auth)::-webkit-scrollbar, body.mcd-auth::-webkit-scrollbar, body.mcd-auth *::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+
+/* Shown only by a validated GIF background stylesheet. */
+body.mcd-auth #mcd-login-background-toggle{display:none;position:fixed;bottom:12px;left:12px;z-index:1;border:1px solid #ffffff20;border-radius:5px;background:#000a;color:#c6cdd4;font:12px "Segoe UI",sans-serif;padding:5px 8px;cursor:pointer}
+body.mcd-auth.mcd-login-gif #mcd-login-background-toggle{display:block!important}
+body.mcd-auth #mcd-login-background-toggle:focus-visible{outline:2px solid #90baff}
+
+/* One transparent, original ribbon wallpaper for dark and light modes. Its
+   neutral silver-blue artwork occupies the two corners, not the form. */
+body.mcd-auth{
+ --mcd-auth-canvas:#000;
+ --mcd-auth-gradient:linear-gradient(105deg,#34495A,#536B7C);
+ --mcd-auth-button-ink:#fff;
+ --mcd-auth-focus:#9bbaff;
+ --mcd-auth-button-border:#7894A640;
+}
+body.mcd-auth.mcd-auth-light{
+ --mcd-auth-canvas:#fff;
+ --mcd-auth-gradient:linear-gradient(105deg,#34495A,#536B7C);
+ --mcd-auth-button-ink:#fff;
+ --mcd-auth-focus:#454545;
+ --mcd-auth-button-border:#7894A640;
+}
+body#body.login.mcd-auth.mcd-default-wallpaper{
+ background:var(--mcd-auth-canvas,#000) url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOTIwIDEwODAiIHByZXNlcnZlQXNwZWN0UmF0aW89Im5vbmUiPgo8ZGVmcz4KIDxsaW5lYXJHcmFkaWVudCBpZD0idXBwZXJBIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2RmZTZlYSIgc3RvcC1vcGFjaXR5PSIuMzciLz48c3RvcCBvZmZzZXQ9Ii4zMSIgc3RvcC1jb2xvcj0iI2IyYzBjYiIgc3RvcC1vcGFjaXR5PSIuNTIiLz48c3RvcCBvZmZzZXQ9Ii42NiIgc3RvcC1jb2xvcj0iIzc4OTFhNCIgc3RvcC1vcGFjaXR5PSIuNjYiLz48c3RvcCBvZmZzZXQ9Ii44NyIgc3RvcC1jb2xvcj0iIzU0NmI3ZSIgc3RvcC1vcGFjaXR5PSIuNTEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNjNGNlZDQiIHN0b3Atb3BhY2l0eT0iLjEyIi8+PC9saW5lYXJHcmFkaWVudD4KIDxsaW5lYXJHcmFkaWVudCBpZD0idXBwZXJCIiB4MT0iLjEyIiB5MT0iLjA4IiB4Mj0iLjkiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjZGNlMWU2IiBzdG9wLW9wYWNpdHk9Ii41MiIvPjxzdG9wIG9mZnNldD0iLjMxIiBzdG9wLWNvbG9yPSIjOTlhZWJiIiBzdG9wLW9wYWNpdHk9Ii40Ii8+PHN0b3Agb2Zmc2V0PSIuNTQiIHN0b3AtY29sb3I9IiMzNzU0NmIiIHN0b3Atb3BhY2l0eT0iLjY1Ii8+PHN0b3Agb2Zmc2V0PSIuNzYiIHN0b3AtY29sb3I9IiNhZGJmY2UiIHN0b3Atb3BhY2l0eT0iLjUyIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYjFjNGNmIiBzdG9wLW9wYWNpdHk9Ii4xNiIvPjwvbGluZWFyR3JhZGllbnQ+CiA8bGluZWFyR3JhZGllbnQgaWQ9InVwcGVyQyIgeDE9Ii4yMiIgeTE9IjAiIHgyPSIuODQiIHkyPSIuOTEiPjxzdG9wIHN0b3AtY29sb3I9IiNiYWM4ZDIiIHN0b3Atb3BhY2l0eT0iLjQ4Ii8+PHN0b3Agb2Zmc2V0PSIuNDUiIHN0b3AtY29sb3I9IiNlMmU3ZTkiIHN0b3Atb3BhY2l0eT0iLjQ5Ii8+PHN0b3Agb2Zmc2V0PSIuNyIgc3RvcC1jb2xvcj0iIzYyNzk4YSIgc3RvcC1vcGFjaXR5PSIuNiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2IzYzJjZSIgc3RvcC1vcGFjaXR5PSIuMDgiLz48L2xpbmVhckdyYWRpZW50PgogPGxpbmVhckdyYWRpZW50IGlkPSJ1cHBlckQiIHgxPSIwIiB5MT0iLjIiIHgyPSIxIiB5Mj0iLjciPjxzdG9wIHN0b3AtY29sb3I9IiNkYmUyZTYiIHN0b3Atb3BhY2l0eT0iLjEwIi8+PHN0b3Agb2Zmc2V0PSIuNDciIHN0b3AtY29sb3I9IiM3ODkwYTQiIHN0b3Atb3BhY2l0eT0iLjQxIi8+PHN0b3Agb2Zmc2V0PSIuNzQiIHN0b3AtY29sb3I9IiMzMDRiNjAiIHN0b3Atb3BhY2l0eT0iLjQ2Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYWFiZGM5IiBzdG9wLW9wYWNpdHk9Ii4wOSIvPjwvbGluZWFyR3JhZGllbnQ+CiA8bGluZWFyR3JhZGllbnQgaWQ9Imxvd2VyQSIgeDE9IjAiIHkxPSIwIiB4Mj0iLjg1IiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2MxY2JkMyIgc3RvcC1vcGFjaXR5PSIuMDkiLz48c3RvcCBvZmZzZXQ9Ii4yNCIgc3RvcC1jb2xvcj0iI2M0ZDBkOSIgc3RvcC1vcGFjaXR5PSIuNSIvPjxzdG9wIG9mZnNldD0iLjU0IiBzdG9wLWNvbG9yPSIjODE5OWFhIiBzdG9wLW9wYWNpdHk9Ii41NCIvPjxzdG9wIG9mZnNldD0iLjgiIHN0b3AtY29sb3I9IiNhM2IyYmYiIHN0b3Atb3BhY2l0eT0iLjQiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNjNmQwZDciIHN0b3Atb3BhY2l0eT0iMCIvPjwvbGluZWFyR3JhZGllbnQ+CiA8bGluZWFyR3JhZGllbnQgaWQ9Imxvd2VyQiIgeDE9IjAiIHkxPSIuMTYiIHgyPSIxIiB5Mj0iLjk2Ij48c3RvcCBzdG9wLWNvbG9yPSIjOWJhZWJlIiBzdG9wLW9wYWNpdHk9Ii41NSIvPjxzdG9wIG9mZnNldD0iLjMiIHN0b3AtY29sb3I9IiM1ZDc4OGQiIHN0b3Atb3BhY2l0eT0iLjQzIi8+PHN0b3Agb2Zmc2V0PSIuNTgiIHN0b3AtY29sb3I9IiNjNGQwZDYiIHN0b3Atb3BhY2l0eT0iLjU2Ii8+PHN0b3Agb2Zmc2V0PSIuOCIgc3RvcC1jb2xvcj0iIzdhOGZhMCIgc3RvcC1vcGFjaXR5PSIuMjYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNhZmMxY2QiIHN0b3Atb3BhY2l0eT0iMCIvPjwvbGluZWFyR3JhZGllbnQ+CiA8bGluZWFyR3JhZGllbnQgaWQ9Imxvd2VyQyIgeDE9Ii4wNSIgeTE9IjAiIHgyPSIuOTgiIHkyPSIuODIiPjxzdG9wIHN0b3AtY29sb3I9IiMzZjVkNzQiIHN0b3Atb3BhY2l0eT0iLjY1Ii8+PHN0b3Agb2Zmc2V0PSIuMjYiIHN0b3AtY29sb3I9IiM5ZGIxYzAiIHN0b3Atb3BhY2l0eT0iLjUzIi8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2RiZTNlOCIgc3RvcC1vcGFjaXR5PSIuMjkiLz48c3RvcCBvZmZzZXQ9Ii43NiIgc3RvcC1jb2xvcj0iIzdkOTNhNiIgc3RvcC1vcGFjaXR5PSIuMzEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM5ZWFmYjgiIHN0b3Atb3BhY2l0eT0iMCIvPjwvbGluZWFyR3JhZGllbnQ+CiA8bGluZWFyR3JhZGllbnQgaWQ9Imxvd2VyRCIgeDE9IjAiIHkxPSIuMyIgeDI9IjEiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjYmFjYmQ2IiBzdG9wLW9wYWNpdHk9Ii4zNiIvPjxzdG9wIG9mZnNldD0iLjM4IiBzdG9wLWNvbG9yPSIjMzA0ZDYyIiBzdG9wLW9wYWNpdHk9Ii40OCIvPjxzdG9wIG9mZnNldD0iLjYyIiBzdG9wLWNvbG9yPSIjODE5NmE3IiBzdG9wLW9wYWNpdHk9Ii4zMSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2NiZDZkZCIgc3RvcC1vcGFjaXR5PSIwIi8+PC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8IS0tIEluZGVwZW5kZW50IHRyYW5zbHVjZW50IHNpbHZlci1ibHVlIHJpYmJvbnMsIGRlbGliZXJhdGVseSBsZWF2aW5nIHRoZSBmb3JtIGFyZWEgb3Blbi4gLS0+CjxwYXRoIGZpbGw9InVybCgjdXBwZXJBKSIgZD0iTTExNTUtMzZDMTIxMCAzNSAxMjgwIDU4IDEzOTUgNzNDMTUxNSA4OCAxNTcwIDEzNSAxNjM1IDIxOUMxNzAwIDMwNCAxNzc2IDMzOCAxODUwIDMzOUMxODg1IDMzOSAxOTA0IDM2MCAxOTQ5IDQwMlY1MDhDMTg4OCA0NzEgMTgzNiA0MzMgMTc5MiAzODBDMTcyNSAzMDAgMTY1NyAzMTAgMTU4MSAyNzhDMTQ4OCAyMzkgMTQ5NiAxMzQgMTM4MCAxMDRDMTI0OCA2OSAxMTk2IDU5IDExNTUtMzZaIi8+CjxwYXRoIGZpbGw9InVybCgjdXBwZXJCKSIgZD0iTTEzNDAtMzVDMTQ4OCAxMyAxNTQ5IDUwIDE2MjUgOTVDMTcxOSAxNTMgMTc0NyAxNTkgMTgxNiAxMDVDMTg2MiA2OSAxOTAwIDcgMTk0MC0yN1YxMzNDMTg4MCAxOTIgMTgzNyAyMTAgMTc2OCAxOTdDMTY5NiAxODMgMTYzNCAyNDQgMTU2MyAxODBDMTUwMyAxMjYgMTQ5NyA1OSAxMzQwLTM1WiIvPgo8cGF0aCBmaWxsPSJ1cmwoI3VwcGVyQykiIGQ9Ik0xNDYzLTIwQzE1NzEgMyAxNTgwIDc0IDE2NDAgMTM1QzE3MDAgMjA0IDE3NjggMjQ0IDE4MzEgMjQwQzE4ODEgMjM4IDE5MjAgMjY1IDE5NDUgMjkwVjU5MkMxODkwIDU1OSAxODYyIDUwMyAxODQxIDQyMEMxODIwIDMzMSAxNzg4IDMxMSAxNzE0IDI5MUMxNjEzIDI2NyAxNTY1IDI0OSAxNTIzIDE2OEMxNDgyIDkxIDE0NDAgNDUgMTM5OC0yMloiLz4KPHBhdGggZmlsbD0idXJsKCN1cHBlckQpIiBkPSJNMTE1My0xNkMxMjkzIDEzIDE0MTkgOTMgMTUxMCAxMTdDMTY0NyAxNTEgMTczNCAxNTAgMTgyNyAxMjZDMTg2OCAxMTUgMTkwMyA5NyAxOTQzIDc5VjI2M0MxODkyIDIxNyAxODQ1IDE3OSAxNzkzIDE4NEMxNjc4IDE5NyAxNTkyIDIxOSAxNTEzIDE4NkMxNDU5IDE2MSAxNDE5IDEwOCAxMzI1IDg5QzEyMjQgNjMgMTE5MyA0NSAxMTUzLTE2WiIvPgo8cGF0aCBmaWxsPSJ1cmwoI2xvd2VyQSkiIGQ9Ik0tNDIgNDUzQzYyIDUyNiAxMDUgNjkxIDE2MiA3OTlDMjMyIDkyNSAzMDQgODY3IDM5MiA4NTFDNDgxIDgzNSA1MzcgOTMzIDYzOSA5NTZDNzU5IDk4MyA4NTQgMTAwMSAxMDIyIDEwODBILTQyWiIvPgo8cGF0aCBmaWxsPSJ1cmwoI2xvd2VyQikiIGQ9Ik0tMjYgNjA0Qzc5IDY2MSAxMjYgNzM5IDE5MSA4MzFDMjUzIDkxOCAzMzIgOTUyIDQzOCA5MThDNTI0IDg4OSA1NTggOTIzIDY1MCA5NzhDNzc5IDEwNTIgOTI0IDEwNjkgMTA5MCAxMDg4SC0yNloiLz4KPHBhdGggZmlsbD0idXJsKCNsb3dlckMpIiBkPSJNLTE3IDgyMEM2NyA4NTAgMTMzIDkxMyAyMTkgOTI1QzMyNCA5NDEgNDE1IDg3MiA0ODggOTIwQzU4MCA5ODEgNjcwIDEwMTYgODE2IDEwMzBDOTU2IDEwNDYgMTA1NiAxMDY1IDExNzAgMTA4MEgtMTdaIi8+CjxwYXRoIGZpbGw9InVybCgjbG93ZXJEKSIgZD0iTS01MCA5OTFDODcgOTE2IDE3MiA5MzcgMjcwIDk3NUMzNTkgMTAwOSA0NTIgOTc0IDUzOCAxMDExQzY4MSAxMDY4IDgwMCAxMDUxIDkyMiAxMDgwSC01MFoiLz4KPHBhdGggZmlsbD0idXJsKCNsb3dlckIpIiBvcGFjaXR5PSIuNzMiIGQ9Ik0tMzYgNzQxQzg0IDcwOCAxODAgODIzIDIyOSA5MDhDMjg2IDEwMDIgMzcwIDEwNTUgNDc0IDEwMjdDNTc0IDEwMDAgNjMyIDEwMDkgNzQxIDEwNjNMODc4IDEwODBILTM2WiIvPgo8L3N2Zz4=") center/100% 100% no-repeat fixed!important;
+ color:#edf0f2!important;color-scheme:dark;
+}
+body#body.login.mcd-auth.mcd-default-wallpaper.mcd-auth-light{
+ color:#20262e!important;color-scheme:light;
+}
+body.mcd-auth.mcd-default-wallpaper :is(#username,#password,#tokenInput){
+ background:#1d242c!important;color:#edf0f2!important;border-color:#35404a!important;
+ backdrop-filter:blur(16px) saturate(1.1);color-scheme:dark;
+}
+body.mcd-auth.mcd-default-wallpaper :is(#username,#password,#tokenInput)::placeholder{color:#aeb8c2!important}
+body.mcd-auth.mcd-default-wallpaper.mcd-auth-light :is(#loginpanel,#tokenpanel,#createpanel,#resetpanel,#resettokenpanel,#resetpasswordpanel,#checkemailpanel,#waitpushpanel,.mcd-auth-heading){
+ color:#20262e!important;
+}
+body.mcd-auth.mcd-default-wallpaper.mcd-auth-light :is(.mcd-brand,#resetAccountDiv,#newAccountDiv,#authStrategies,#tokenInputRememberLabel,#showPassHintLink){color:#4d5863!important}
+body.mcd-auth.mcd-default-wallpaper.mcd-auth-light :is(#username,#password,#tokenInput){
+ background:#eef0f2!important;color:#20262e!important;border-color:#cdd2d9!important;backdrop-filter:blur(16px) saturate(1.1);color-scheme:light;
+}
+body.mcd-auth.mcd-default-wallpaper.mcd-auth-light :is(#username,#password,#tokenInput)::placeholder{color:#4d5863!important}
+body.mcd-auth.mcd-default-wallpaper.mcd-auth-light a{color:var(--mcd-auth-focus,#454545)!important}
+body.mcd-auth.mcd-default-wallpaper :is(#loginButton,#tokenOkButton,#createButton,#eresetButton,#resetTokenOkButton,#resetPassButton,#checkEmailButton){
+ border-color:var(--mcd-auth-button-border)!important;
+}
+body.mcd-auth #mcd-login-mode-toggle{
+ position:fixed;top:18px;right:18px;left:auto;z-index:3;display:inline-flex;align-items:center;justify-content:center;
+ width:46px;height:46px;padding:0;min-width:0;min-height:0;border:1px solid #ffffff25;border-radius:50%;
+ background:#161b20e8;color:#edf0f2;font:600 12px/1.4 "Segoe UI",system-ui,sans-serif;
+ cursor:pointer;box-shadow:0 2px 8px #0002;backdrop-filter:blur(12px);
+}
+body.mcd-auth #mcd-login-mode-toggle svg{width:25px;height:25px;display:block}
+body.mcd-auth.mcd-default-wallpaper.mcd-auth-light #mcd-login-mode-toggle{background:#f5f6f7e8;color:#20262e;border-color:#18253528}
+body.mcd-auth #mcd-login-mode-toggle:focus-visible{outline:2px solid var(--mcd-auth-focus,#9bbaff);outline-offset:3px}
+body.mcd-auth #mcd-login-mode-toggle:hover{filter:brightness(.96)}
+@media(max-width:480px){body.mcd-auth #mcd-login-mode-toggle{top:10px;right:10px;left:auto}}
+
+/* A custom wallpaper retains neutral, colorless 75%-transparent glass.
+   The existing 40% photograph dimming plus the neutral field tint protects text contrast. */
+body.mcd-auth.mcd-login-picture:not(.mcd-login-background-hidden) {
+ --mcd-auth-canvas:#000!important;
+ color-scheme:dark;
+ --mcd-auth-gradient:linear-gradient(105deg,rgba(0,0,0,.48),rgba(0,0,0,.36))!important;
+ --mcd-auth-button-ink:#fff!important;
+ --mcd-auth-focus:#dfe3e7!important;
+}
+body.mcd-auth.mcd-login-picture:not(.mcd-login-background-hidden) :is(#username,#password,#tokenInput) {
+ background:rgba(0,0,0,.25)!important; color:#fff!important;
+ border-color:#ffffff42!important;backdrop-filter:blur(16px) saturate(1.1);color-scheme:dark;
+}
+body.mcd-auth.mcd-login-picture:not(.mcd-login-background-hidden) :is(#username,#password,#tokenInput)::placeholder{color:#fff!important}
+body.mcd-auth.mcd-login-picture:not(.mcd-login-background-hidden) :is(.mcd-auth-heading,.mcd-brand,#resetAccountDiv,#newAccountDiv,#authStrategies,#tokenInputRememberLabel) {
+ color:#fff!important;text-shadow:0 1px 3px #000,0 0 9px #0009;
+}
+
+body.mcd-auth.mcd-login-picture:not(.mcd-login-background-hidden) :is(#loginButton,#tokenOkButton,#createButton,#eresetButton,#resetTokenOkButton,#resetPassButton,#checkEmailButton){backdrop-filter:blur(16px) saturate(1.1);border-color:#ffffff42!important}

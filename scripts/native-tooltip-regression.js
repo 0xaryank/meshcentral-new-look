@@ -1,0 +1,15 @@
+'use strict';
+const assert=require('node:assert/strict');const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const {styleDeviceList}=require('../lib/browser-appearance');
+(async()=>{const b=await chromium.launch({executablePath:process.env.MCD_BROWSER_EXECUTABLE||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
+try{const p=await b.newPage({viewport:{width:900,height:550}});
+await p.setContent('<style>#xdevices{padding:12px} .clip{display:block;width:45px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style><div id=xdevices><table><tr name=xxdevice2><td id=visible title="Windows 11 Enterprise">Windows 11 Enterprise</td><td><span id=clip class=clip title="Long device name that clips">Long device name that clips</span></td><td id=extra title="Shows diagnostics for the device">Diagnostics</td></tr></table></div><p id=outside>outside</p>');
+await p.evaluate(fn=>{window.api=eval('('+fn+')');api(true)},styleDeviceList.toString());
+await p.locator('#visible').hover();assert.equal(await p.locator('#visible').getAttribute('title'),null,'Full visible label should not repeat as a tooltip');
+await p.locator('#clip').hover();assert.equal(await p.locator('#visible').getAttribute('title'),'Windows 11 Enterprise','Restore exact original title when pointer leaves');
+assert.equal(await p.locator('#clip').getAttribute('title'),'Long device name that clips','Keep truncated text tooltip');
+await p.locator('#extra').hover();assert.equal(await p.locator('#extra').getAttribute('title'),'Shows diagnostics for the device','Keep meaningful tooltips');
+await p.locator('#visible').hover();assert.equal(await p.locator('#visible').getAttribute('title'),null);
+await p.evaluate(()=>api(false));assert.equal(await p.locator('#visible').getAttribute('title'),'Windows 11 Enterprise','Rollback restores native tooltip');
+console.log('PASS: suppress only redundant full-label tooltips; clipped/meaningful titles and rollback intact');
+}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
