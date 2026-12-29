@@ -192,3 +192,14 @@ test('Matrix sidebar collapse control has a solid theme border', () => {
     const rule = /mcd-family-matrix[^\n]*#mcdSidebarToggle\s*\{([^}]+)\}/.exec(css);
     assert.ok(rule);assert.match(rule[1],/border:1px solid var\(--mc-border\)/);assert.doesNotMatch(rule[1],/dashed|dotted/);
 });
+test('only the light first-look Continue button receives the neutral background',()=>{
+    const view=fs.readFileSync(path.join(root,'views','meshcentralnewlook.handlebars'),'utf8');
+    assert.match(view,/html\.fd-page\.fd-setup-screen \.fd-welcome-actions button\.go\{background:var\(--fd-action\)!important;color:var\(--fd-action-ink\)!important\}/);
+    assert.match(view,/html\.fd-page\.fd-setup-screen\.fd-setup-light \.fd-welcome-actions button\.go\{background:#151719!important;color:#fff!important\}/);
+});
+test('first-look light selected theme and mode outlines are neutral without changing dark selectors',()=>{
+    const view=fs.readFileSync(path.join(root,'views','meshcentralnewlook.handlebars'),'utf8');
+    assert.match(view,/fd-setup-screen\.fd-setup-light \.fd-theme-tile\[aria-pressed=true\]\{border-color:#151719!important;box-shadow:inset 0 0 0 1px #151719!important\}/);
+    assert.match(view,/fd-setup-screen\.fd-setup-light \.fd-welcome-modes button\[aria-pressed=true\]\{border-color:#151719!important\}/);
+    assert.match(view,/fd-setup-screen\.fd-setup-light \.fd :focus-visible\{outline-color:#151719!important\}/);
+});
