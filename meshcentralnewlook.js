@@ -110,6 +110,9 @@ module.exports.meshcentralnewlook = function meshcentralNewLookPlugin(pluginHand
         api.installNavigation();
         if (window.__meshcentralNewLookStarted) { api.askStart(false); return; } // plugin installed while the page is open
         window.__meshcentralNewLookStarted = true;
+        // Native startup asynchronously saves its Group sort even for a new account.
+        // Capture absence before that write so the Device default is applied only once.
+        window.__meshcentralNewLookSortWasUnset = typeof getstore === 'function' && getstore('sort', null) === null;
         // Hot-enabling the plugin via a registry refresh is not a document load.
         // Avoid covering an already running native session in that case.
         var navTiming = null;
@@ -394,6 +397,21 @@ module.exports.meshcentralnewlook = function meshcentralNewLookPlugin(pluginHand
                     !document.body.classList.contains('is-mobile') && typeof getstore === 'function' &&
                     getstore('deviceView', null) === null && typeof onDeviceViewChange === 'function') {
                     try { pluginHandler.meshcentralnewlook.nativeDefault('deviceView', Number(document.getElementById('viewselect')?.value) || 1, 2, onDeviceViewChange); } catch (error) { /* Keep native view if unavailable. */ }
+                }
+                // Default sort accompanies List; never override a stored explicit sort.
+                // MeshCentral may have written its automatic Group value since startup.
+                var sortWasUnset = window.__meshcentralNewLookSortWasUnset === true;
+                delete window.__meshcentralNewLookSortWasUnset;
+                if (result.hostTheme === true && !blocked && document.getElementById('userDropdownButton') &&
+                    !document.body.classList.contains('is-mobile') && typeof getstore === 'function' &&
+                    typeof onSortSelectChange === 'function' && typeof mainUpdate === 'function') {
+                    var savedSort = getstore('sort', null), sortSelect = document.getElementById('sortselect');
+                    if (sortSelect && sortSelect.options.length > 2 && (savedSort === null || (sortWasUnset && Number(savedSort) === 0))) {
+                        // Save the first-use default through MeshCentral's native preference path.
+                        sortSelect.selectedIndex = 2;
+                        onSortSelectChange(false);
+                        mainUpdate(4);
+                    }
                 }
                 window.__meshcentralNewLookHome = result.tabs.length > 0 && result.open === true;
                 pluginHandler.meshcentralnewlook.showNavigation(result.tabs.length > 0);

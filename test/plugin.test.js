@@ -68,8 +68,8 @@ test('nothing in the plugin is specific to one server', () => {
 test('active theme selects native Pulse from a Classic desktop without interrupting MFA or looping', () => {
     const vm = require('node:vm');
     const { plugin } = load();
-    function run({ href = 'https://example.invalid/?sitestyle=2&viewmode=1', classic = true, hostTheme = true, blocked = false, mayOpen = false, open = false, layout = null, mobile = false, deviceView = null } = {}) {
-        let tick, redirect, nativePreference, layoutSelected, viewSelected, styleMarker;
+    function run({ href = 'https://example.invalid/?sitestyle=2&viewmode=1', classic = true, hostTheme = true, blocked = false, mayOpen = false, open = false, layout = null, mobile = false, deviceView = null, sortPref = null, sortWasUnset = false } = {}) {
+        let tick, redirect, nativePreference, layoutSelected, viewSelected, styleMarker, sortSelected; const sortControl = { selectedIndex: Number(sortPref || 0), options: [{},{},{}] };
         let applied = false;
         const sandbox = {
             URL,
@@ -77,15 +77,15 @@ test('active theme selects native Pulse from a Classic desktop without interrupt
             features: blocked ? 0x00040000 : 0,
             count2factoraAuths: () => 0,
             window: {
-                location: { href, replace: (url) => { redirect = url; } },
+                location: { href, replace: (url) => { redirect = url; } }, __meshcentralNewLookSortWasUnset: sortWasUnset,
                 sessionStorage: { setItem: (key, val) => { styleMarker = [key, JSON.parse(val)]; } },
                 setInterval: (fn) => { tick = fn; return 1; }, clearInterval() {}, setTimeout() {}
             },
-            document: { body: { classList: { contains: () => mobile } }, getElementById: (id) => id === 'uiViewButton7' ? (classic ? {} : null) : id === 'userDropdownButton' ? (!classic ? {} : null) : null },
+            document: { body: { classList: { contains: () => mobile } }, getElementById: (id) => id === 'uiViewButton7' ? (classic ? {} : null) : id === 'userDropdownButton' ? (!classic ? {} : null) : id === 'sortselect' ? sortControl : null },
             meshserver: { State: 2, send() {} },
             putstore: (name, value) => { nativePreference = [name, value]; },
-            getstore: (name, fallback) => name === 'uiMode' ? layout : name === 'deviceView' ? deviceView : fallback,
-            onDeviceViewChange: (mode) => { viewSelected = mode; },
+            getstore: (name, fallback) => name === 'uiMode' ? layout : name === 'deviceView' ? deviceView : name === 'sort' ? sortPref : fallback,
+            onDeviceViewChange: (mode) => { viewSelected = mode; }, onSortSelectChange: () => { sortSelected = sortControl.selectedIndex; }, mainUpdate() {},
             userInterfaceSelectMenu: (mode) => { layoutSelected = mode; },
             pluginHandler: { meshcentralnewlook: { showNavigation() {}, setHostTheme() { applied = true; }, setAppearance() {}, styleDeviceList() {}, restoreNativeDefaults() {}, openDashboard() {} } }
         };
@@ -94,13 +94,16 @@ test('active theme selects native Pulse from a Classic desktop without interrupt
         vm.runInNewContext('(' + plugin.askStart.toString() + ')(' + mayOpen + ')', sandbox);
         tick();
         sandbox.window.__meshcentralNewLookStart({ tabs:['overview'], hostTheme, open });
-        return { redirect, nativePreference, applied, layoutSelected, viewSelected, styleMarker };
+        return { redirect, nativePreference, applied, layoutSelected, viewSelected, styleMarker, sortSelected };
     }
     assert.equal(run({classic:false}).layoutSelected,2);
     const fixed = run({classic:false,layout:'3'});
     assert.equal(fixed.layoutSelected,2);
     assert.equal(fixed.nativePreference,undefined);
     assert.equal(run({classic:false}).viewSelected,2);
+    assert.equal(run({classic:false}).sortSelected,2);
+    assert.equal(run({classic:false,sortPref:'0',sortWasUnset:true}).sortSelected,2);
+    for(const x of [{sortPref:'0'},{sortPref:'1'},{sortPref:'2'},{sortPref:'3',sortWasUnset:true},{mobile:true},{hostTheme:false},{blocked:true}]) assert.equal(run({classic:false,...x}).sortSelected,undefined);
     for(const x of [{classic:false,deviceView:'1'},{classic:false,deviceView:'3'},{classic:false,deviceView:'5'},{classic:false,mobile:true},{classic:false,hostTheme:false},{classic:false,blocked:true}]) assert.equal(run(x).viewSelected,undefined);
     for(const x of [{classic:false,layout:'1'},{classic:false,layout:'2'},{classic:false,layout:'3',mobile:true},{classic:false,layout:'3',hostTheme:false},{classic:false,layout:'3',blocked:true},{classic:false,mobile:true},{classic:false,hostTheme:false},{classic:false,blocked:true}]) assert.equal(run(x).layoutSelected,undefined);
     const redirected = run();
