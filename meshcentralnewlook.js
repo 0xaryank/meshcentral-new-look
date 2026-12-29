@@ -399,6 +399,7 @@ module.exports.meshcentralnewlook = function meshcentralNewLookPlugin(pluginHand
                 pluginHandler.meshcentralnewlook.showNavigation(result.tabs.length > 0);
                 pluginHandler.meshcentralnewlook.setHostTheme(result.hostTheme === true, result.customMasthead);
                 pluginHandler.meshcentralnewlook.setAppearance(result.hostTheme === true, result.appearance);
+                pluginHandler.meshcentralnewlook.syncNativeNavSelection?.();
                 pluginHandler.meshcentralnewlook.styleNativeTitlePicture?.(result.hostTheme === true, result.nativeTitlePicture === true);
                 if(result.hostTheme===true&&!blocked&&['dark','light'].includes(result.appearance?.mode)){
                     try{localStorage.setItem('meshcentralnewlook.loginMode.v1',result.appearance.mode);}catch(error){}
@@ -659,6 +660,26 @@ module.exports.meshcentralnewlook = function meshcentralNewLookPlugin(pluginHand
         return false;
     };
 
+    // Native Pulse's HTML marks Devices active at first paint; native go()
+    // updates lbbuttonsel/lbbuttonsel2 but does not clear that initial active
+    // class. Repair only stale selection on the built-in main entries.
+    plugin.syncNativeNavSelection = function syncNativeNavSelection() {
+        if (!document.body?.classList.contains('meshcentralnewlook-theme')) return;
+        var entries = ['MyDevices','MyAccount','MyEvents','MyFiles','MyUsers','MyServer']
+            .map(function(name){ return document.getElementById('LeftMenu'+name); }).filter(Boolean);
+        var selected = function(item){ return item.classList.contains('lbbuttonsel') || item.classList.contains('lbbuttonsel2'); };
+        if (!entries.some(selected)) return;
+        entries.forEach(function(item){
+            if (!selected(item)) {
+                item.classList.remove('active');
+                if (item.getAttribute('aria-current') === 'page') item.removeAttribute('aria-current');
+            }
+        });
+    };
+    plugin.goPageEnd = function goPageEnd() {
+        window.pluginHandler?.meshcentralnewlook?.syncNativeNavSelection?.();
+    };
+
     plugin.goPageStart = function goPageStart(page) {
         if (page !== 43) {
             try { document.getElementById('p43iframe')?.contentWindow.MeshCentralNewLookApp?.restoreAppearance(); } catch (error) { /* Another plugin may own the frame. */ }
@@ -717,6 +738,6 @@ module.exports.meshcentralnewlook = function meshcentralNewLookPlugin(pluginHand
         try { frame.contentWindow.MeshCentralNewLookApp.receive(message); } catch (error) { /* Closed or loading. */ }
     };
 
-    plugin.exports = ['onWebUIStartupEnd', 'startupCover', 'watchLifecycle', 'nativeDefault', 'restoreNativeDefaults', 'askStart', 'setHostTheme', 'setAppearance', 'setSelectFallback', 'stylePluginFrames', 'styleLegacyArtwork', 'styleDeviceList', 'styleNativeTitlePicture', 'osIcon', 'updateModeShortcut', 'installNavigation', 'showNavigation', 'setSelected', 'setSubMenu', 'fitFrame', 'openDashboard', 'goPageStart', 'receiveMessage'];
+    plugin.exports = ['onWebUIStartupEnd', 'startupCover', 'watchLifecycle', 'nativeDefault', 'restoreNativeDefaults', 'askStart', 'setHostTheme', 'setAppearance', 'setSelectFallback', 'stylePluginFrames', 'styleLegacyArtwork', 'styleDeviceList', 'styleNativeTitlePicture', 'osIcon', 'updateModeShortcut', 'installNavigation', 'showNavigation', 'setSelected', 'setSubMenu', 'fitFrame', 'openDashboard', 'goPageStart', 'goPageEnd', 'syncNativeNavSelection', 'receiveMessage'];
     return plugin;
 };

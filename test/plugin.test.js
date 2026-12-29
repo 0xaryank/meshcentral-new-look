@@ -165,3 +165,27 @@ test('previous Modern Dashboard blocks New Look without touching the previous pl
  assert.equal(f.handler.plugins.meshcentralmoderndashboard,legacy);
  assert.equal(f.listeners.length,0);
 });
+
+test('native navigation removes stale active state only when canonical selection exists', () => {
+    const { plugin } = load();
+    const make = (initial, aria) => {
+        const set = new Set(initial), attrs = new Map(aria ? [['aria-current',aria]] : []);
+        return { classList:{contains:x=>set.has(x),remove:x=>set.delete(x)},getAttribute:x=>attrs.get(x),removeAttribute:x=>attrs.delete(x) };
+    };
+    const devices = make(['active'],'page'), server = make(['lbbuttonsel2','active'],'page'), external=make(['active'],'page');
+    const entries = {LeftMenuMyDevices:devices,LeftMenuMyServer:server,LeftMenuThirdParty:external};
+    let enabled = true;
+    const document = {body:{classList:{contains:()=>enabled}},getElementById:id=>entries[id]};
+    const sync = require('node:vm').runInNewContext('('+plugin.syncNativeNavSelection.toString()+')',{document});
+    assert.ok(plugin.exports.includes('goPageEnd'));
+    enabled=false;sync();assert.ok(devices.classList.contains('active'));
+    enabled=true;sync();assert.ok(!devices.classList.contains('active'));assert.equal(devices.getAttribute('aria-current'),undefined);
+    assert.ok(server.classList.contains('active'));assert.ok(server.classList.contains('lbbuttonsel2'));assert.ok(external.classList.contains('active'));
+    entries.LeftMenuMyDevices=make(['active'],'page');entries.LeftMenuMyServer=make([]);sync();assert.ok(entries.LeftMenuMyDevices.classList.contains('active'));
+});
+
+test('Matrix sidebar collapse control has a solid theme border', () => {
+    const css = fs.readFileSync(path.join(root,'lib','host-theme.js'),'utf8');
+    const rule = /mcd-family-matrix[^\n]*#mcdSidebarToggle\s*\{([^}]+)\}/.exec(css);
+    assert.ok(rule);assert.match(rule[1],/border:1px solid var\(--mc-border\)/);assert.doesNotMatch(rule[1],/dashed|dotted/);
+});
