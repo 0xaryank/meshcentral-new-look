@@ -59,8 +59,11 @@ body.fd-page { --fd-panel: #24282b; --fd-ink: var(--mcd-ink,#edf0f2); --fd-mut: 
     }
     .fd select:not([multiple]):not([size])::picker-icon { color:var(--fd-ink); }
     .fd select:not([multiple]):not([size]) option { background:transparent; color:var(--fd-ink); padding:5px 9px; border-radius:4px; }
-    .fd select:not([multiple]):not([size]) option:not(:disabled):is(:hover,:focus,:checked) {
+    .fd select:not([multiple]):not([size]) option:not(:disabled):checked {
         background:var(--fd-action); color:var(--fd-action-ink);
+    }
+    .fd select:not([multiple]):not([size]) option:not(:disabled,:checked):is(:hover,:focus) {
+        background:color-mix(in srgb,var(--fd-ink) 13%,transparent); color:var(--fd-ink);
     }
     .fd select:not([multiple]):not([size]) option::checkmark { color:var(--fd-action-ink); }
 }
@@ -237,7 +240,7 @@ body.fd-page { --fd-panel: #24282b; --fd-ink: var(--mcd-ink,#edf0f2); --fd-mut: 
 }
 .fd-platform-ring figure svg { position: relative; }
 @media (forced-colors: none) {
-  .fd-platform-paint + svg circle { stroke: transparent; }
+  .fd-platform-paint + svg circle:not(.fd-platform-vector-arc) { stroke: transparent; }
 }
 @media (forced-colors: active) {
   .fd-platform-paint { display: none; }
@@ -550,7 +553,7 @@ html.fd-page.mcd-light .fd .fd-severity-tag[data-severity=warning] { --fd-tag-to
 .fd :is(.fd-boxes, .fd-host-theme) input { appearance: none; width: 30px; height: 17px; padding: 0; border-radius: 10px; background: #545c64; position: relative; cursor: pointer; }
 .fd :is(.fd-boxes, .fd-host-theme) input:checked { background: var(--fd-action); }
 .fd :is(.fd-boxes, .fd-host-theme) input::after { content: ""; position: absolute; inset: 2px auto 2px 2px; aspect-ratio: 1; border-radius: 50%; background: #f1f4f7; }
-.fd :is(.fd-boxes, .fd-host-theme) input:checked::after { inset-inline: auto 2px; }
+.fd :is(.fd-boxes, .fd-host-theme) input:checked::after { inset-inline: auto 2px; background: var(--fd-action-ink); }
 .fd-host-theme { display: flex; align-items: center; gap: 10px; cursor: pointer; }
 .fd-host-theme + p { margin: 8px 0; }
 .fd dialog { border-radius: 7px; }
@@ -1005,6 +1008,20 @@ html.fd-page.fd-setup-screen body.fd-onboarding-saving #fdLoading .fd-loading-li
 .fd-mini-light-form .fd-sample-os{display:grid;align-content:center;justify-content:stretch;grid-template-columns:minmax(0,1fr)}
 .fd-mini-light-form .fd-sample-os-lines{width:80%}
 @media(max-width:600px){.fd-theme-mini.fd-mini-light-art{height:85px;grid-template-rows:8px 14px minmax(18px,1fr) 13px;gap:3px}.fd-sample-ring{height:18px}.fd-sample-hero strong{font-size:12px}}
+
+html.fd-page.mcd-family-form:not(.mcd-light) .fd-card{background:#151517!important;border-color:#202023!important;}
+
+/* All Devices: keep the dashboard navigation, filter tools and table headings
+   outside the scrolling rows. Other dashboard tabs retain their normal flow. */
+body.fd-page:has(#fdRows) > .fd{height:100dvh;min-height:0;overflow:hidden}
+body.fd-page:has(#fdRows) .fd-nav{flex:0 0 auto}
+body.fd-page:has(#fdRows) #fdApp{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+body.fd-page #fdApp>.fd-card:has(>#fdRows){display:flex!important;flex-direction:column;min-height:0;max-height:100%;overflow:hidden}
+body.fd-page #fdApp>.fd-card:has(>#fdRows)>:is(.fd-tools,#fdCount){flex:0 0 auto}
+body.fd-page #fdRows{flex:0 1 auto;min-height:0;overflow:auto;scrollbar-width:none!important}
+body.fd-page #fdRows table{border-collapse:separate;border-spacing:0}
+body.fd-page #fdRows thead th{position:sticky;top:0;z-index:2;background:var(--fd-head);box-shadow:0 1px 0 var(--fd-line)}
+
 </style>
 </head>
 <body class="fd-page">
@@ -1178,6 +1195,7 @@ const PLATFORMS = {
   BSD: ['#46515c', '#778492'],
   Other: ['#505a64', '#8a949d']
 };
+let fdPlatformGradientSeq=0;
 function ring(title, rows, center, colors, side, platforms = false, reference = false) {
   const matrix = platforms && activeFamily() === "matrix";
   const total = rows.reduce((n, r) => n + r.count, 0);
@@ -1186,20 +1204,36 @@ function ring(title, rows, center, colors, side, platforms = false, reference = 
   const color = (r) => `var(--fd-${colors[rows.indexOf(r) % colors.length]})`;
   const paint = [], angular = platforms && !matrix && CSS.supports('background-image', 'conic-gradient(red, blue)') &&
     CSS.supports('mask-image', 'radial-gradient(black, transparent)');
-  let at = 0;
+  const vectorDefs = []; const gradientBase = ++fdPlatformGradientSeq; let at = 0;
   const arcs = shownRows.map((r) => {
     const len = L * r.count / total, visible = Math.min(len, Math.max(1, len - gap));
     const shades = platforms ? (Object.hasOwn(PLATFORMS, r.label) ? PLATFORMS[r.label] : PLATFORMS.Other) : null;
+    // Very narrow Core slices need vector antialiasing rather than a masked
+    // conic raster; keep the exact original arc length and gradient endpoints.
+    const vector = angular && activeFamily() === 'default' && gap > 0 && 360 * visible / L <= 25;
+    const start = 360 * at / L, end = Math.min(360, 360 * (at + visible) / L);
     if (angular) {
-      const start = 360 * at / L, end = Math.min(360, 360 * (at + visible) / L);
       if (gap) paint.push(`transparent ${start}deg`);
-      paint.push(`${shades[0]} ${start}deg`, `${shades[1]} ${end}deg`);
+      if (vector) paint.push(`transparent ${start}deg`, `transparent ${end}deg`);
+      else paint.push(`${shades[0]} ${start}deg`, `${shades[1]} ${end}deg`);
       if (gap) paint.push(`transparent ${end}deg`);
     }
     const tip = platforms ? `${r.label}: ${plural(r.count, 'device')} (${Math.round(100 * r.count / total)}%)` : `${r.label}: ${r.count}`;
     const a = svg('circle', { cx: 59, cy: 59, r: R, fill: 'none', 'stroke-width': thickness,
       'stroke-dasharray': `${visible} ${L}`, 'stroke-dashoffset': -at, transform: 'rotate(-90 59 59)', 'data-tip': tip });
     a.setAttribute('stroke', shades ? shades[1] : color(r));
+    if (vector) {
+      const id = 'fd-platform-vector-' + gradientBase + '-' + vectorDefs.length;
+      const a0 = 2 * Math.PI * at / L, a1 = 2 * Math.PI * (at + visible) / L;
+      vectorDefs.push(svg('linearGradient', {id, gradientUnits: 'userSpaceOnUse',
+        x1: 59 + R * Math.cos(a0), y1: 59 + R * Math.sin(a0),
+        x2: 59 + R * Math.cos(a1), y2: 59 + R * Math.sin(a1)},
+        svg('stop', {offset: '0%', 'stop-color': shades[0]}),
+        svg('stop', {offset: '100%', 'stop-color': shades[1]})));
+      a.setAttribute('class', 'fd-platform-vector-arc');
+      a.setAttribute('stroke', 'url(#' + id + ')');
+      a.setAttribute('shape-rendering', 'geometricPrecision');
+    }
     if (matrix) {
       a.setAttribute('class','fd-matrix-dot-arc fd-os-segment');
       a.setAttribute('data-platform',osBarPlatform(r.label)||'other');
@@ -1228,7 +1262,7 @@ function ring(title, rows, center, colors, side, platforms = false, reference = 
   }) : '';
   const dotMask = matrix ? svg('defs', {}, svg('pattern',{id:'fd-matrix-os-dots',width:4.8,height:4.8,patternUnits:'userSpaceOnUse'},svg('circle',{cx:2.4,cy:2.4,r:1.7,fill:'white'})),svg('mask',{id:'fd-matrix-os-mask',maskUnits:'userSpaceOnUse',x:0,y:0,width:118,height:118},svg('rect',{x:0,y:0,width:118,height:118,fill:'url(#fd-matrix-os-dots)'}))) : null;
   return h('section', { class: (reference ? 'fd-card fd-reference-os' : 'fd-card w4') + (title === 'Location' ? ' fd-location' : '') }, h('div', { class: 'fd-h' }, title, side),
-    total ? h('div', { class: platforms ? 'fd-ring fd-platform-ring' + (matrix ? ' fd-matrix-donut' : '') : 'fd-ring' }, h('figure', {}, gradient, svg('svg', { viewBox: '0 0 118 118', role: platforms ? 'group' : 'img', 'aria-label': `${title}: ${rows.map((r) => `${r.label} ${r.count}`).join(', ')}` }, ...(dotMask ? [dotMask] : []), ...arcs), h('b', {}, `${Math.round(100 * rows[0].count / total)}%`, h('small', {}, center))),
+    total ? h('div', { class: platforms ? 'fd-ring fd-platform-ring' + (matrix ? ' fd-matrix-donut' : '') : 'fd-ring' }, h('figure', {}, gradient, svg('svg', { viewBox: '0 0 118 118', role: platforms ? 'group' : 'img', 'aria-label': `${title}: ${rows.map((r) => `${r.label} ${r.count}`).join(', ')}` }, ...(dotMask ? [dotMask] : []), ...(vectorDefs.length ? [svg('defs', {}, ...vectorDefs)] : []), ...arcs), h('b', {}, `${Math.round(100 * rows[0].count / total)}%`, h('small', {}, center))),
       h('div', {}, rows.map((r) => h('button', clickable(r.filter, { class: platforms ? 'fd-leg fd-platform-legend' : 'fd-leg' }),
         platforms ? platformLabel(r.label)
           : [h('i', { style: `background:${color(r)}` }), r.label],

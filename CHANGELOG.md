@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.1.1
+
+- Unified the sign-in and OTP appearance across supported classic and modern login layouts; preserved native authentication and custom login/branding assets. Default backgrounds are plain black and white, with fully opaque primary buttons.
+- Replaced duplicate device artwork with one OS icon beside the device name, retaining online color and offline gray; the OS column remains text-only. Preserved OS artwork in tiles and corrected native title-picture branding and the remote-desktop bottom toolbar.
+- Improved toggle contrast, distinguished selected dropdown options from hovered options across appearances, and removed clipped white Form-light highlights in affected native and plugin panels.
+
 ## v1.1.0
 
 ### Dashboard

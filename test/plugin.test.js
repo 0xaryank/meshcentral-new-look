@@ -96,7 +96,7 @@ test('active theme selects native Pulse from a Classic desktop without interrupt
         sandbox.window.__meshcentralNewLookStart({ tabs:['overview'], hostTheme, open });
         return { redirect, nativePreference, applied, layoutSelected, viewSelected, styleMarker };
     }
-    assert.equal(run({classic:false}).layoutSelected,1);
+    assert.equal(run({classic:false}).layoutSelected,2);
     const fixed = run({classic:false,layout:'3'});
     assert.equal(fixed.layoutSelected,2);
     assert.equal(fixed.nativePreference,undefined);

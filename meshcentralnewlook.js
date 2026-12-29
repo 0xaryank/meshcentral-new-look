@@ -79,6 +79,7 @@ module.exports.meshcentralnewlook = function meshcentralNewLookPlugin(pluginHand
         service.handle(command, obj).then((result) => {
             if (command.pluginaction === 'start' || command.pluginaction === 'settings') {
                 result.customMasthead = hasCustomMasthead(obj.domain);
+                result.nativeTitlePicture = typeof obj.domain.titlepicture === 'string' && obj.domain.titlepicture.length > 0;
             }
             reply({ ok: true, result });
         }).catch((error) => {
@@ -227,6 +228,7 @@ module.exports.meshcentralnewlook = function meshcentralNewLookPlugin(pluginHand
             safely(function () { old.setSelected(false); });
             safely(function () { old.setHostTheme(false); });
             safely(function () { old.setAppearance(false, {}); });
+            safely(function () { old.styleNativeTitlePicture?.(false, false); });
             safely(function () { old.stylePluginFrames(false); });
             safely(function () { old.setSelectFallback(false); });
             safely(function () { old.styleDeviceList(false); });
@@ -374,7 +376,7 @@ module.exports.meshcentralnewlook = function meshcentralNewLookPlugin(pluginHand
                         return;
                     }
                 }
-                // New accounts use the expanded sidebar. The legacy fixed-width
+                // New accounts use the full-width top navigation. The legacy fixed-width
                 // mode is temporarily mapped to the full-width top navigation,
                 // preserving its saved value for rollback unless explicitly changed.
                 if (result.hostTheme === true && !blocked && document.getElementById('userDropdownButton') &&
@@ -382,7 +384,7 @@ module.exports.meshcentralnewlook = function meshcentralNewLookPlugin(pluginHand
                     typeof userInterfaceSelectMenu === 'function') {
                     var savedLayout = getstore('uiMode', null);
                     if (savedLayout === null || Number(savedLayout) === 3) {
-                        var desiredLayout = savedLayout === null ? 1 : 2;
+                        var desiredLayout = 2;
                         try { pluginHandler.meshcentralnewlook.nativeDefault('uiMode', typeof uiMode !== 'undefined' ? uiMode : (savedLayout === null ? 1 : 3), desiredLayout, userInterfaceSelectMenu); } catch (error) { /* Keep native layout if unavailable. */ }
                     }
                 }
@@ -397,6 +399,7 @@ module.exports.meshcentralnewlook = function meshcentralNewLookPlugin(pluginHand
                 pluginHandler.meshcentralnewlook.showNavigation(result.tabs.length > 0);
                 pluginHandler.meshcentralnewlook.setHostTheme(result.hostTheme === true, result.customMasthead);
                 pluginHandler.meshcentralnewlook.setAppearance(result.hostTheme === true, result.appearance);
+                pluginHandler.meshcentralnewlook.styleNativeTitlePicture?.(result.hostTheme === true, result.nativeTitlePicture === true);
                 if(result.hostTheme===true&&!blocked&&['dark','light'].includes(result.appearance?.mode)){
                     try{localStorage.setItem('meshcentralnewlook.loginMode.v1',result.appearance.mode);}catch(error){}
                 }
@@ -714,6 +717,6 @@ module.exports.meshcentralnewlook = function meshcentralNewLookPlugin(pluginHand
         try { frame.contentWindow.MeshCentralNewLookApp.receive(message); } catch (error) { /* Closed or loading. */ }
     };
 
-    plugin.exports = ['onWebUIStartupEnd', 'startupCover', 'watchLifecycle', 'nativeDefault', 'restoreNativeDefaults', 'askStart', 'setHostTheme', 'setAppearance', 'setSelectFallback', 'stylePluginFrames', 'styleLegacyArtwork', 'styleDeviceList', 'osIcon', 'updateModeShortcut', 'installNavigation', 'showNavigation', 'setSelected', 'setSubMenu', 'fitFrame', 'openDashboard', 'goPageStart', 'receiveMessage'];
+    plugin.exports = ['onWebUIStartupEnd', 'startupCover', 'watchLifecycle', 'nativeDefault', 'restoreNativeDefaults', 'askStart', 'setHostTheme', 'setAppearance', 'setSelectFallback', 'stylePluginFrames', 'styleLegacyArtwork', 'styleDeviceList', 'styleNativeTitlePicture', 'osIcon', 'updateModeShortcut', 'installNavigation', 'showNavigation', 'setSelected', 'setSubMenu', 'fitFrame', 'openDashboard', 'goPageStart', 'receiveMessage'];
     return plugin;
 };

@@ -1,13 +1,17 @@
-/* Pure presentation on MeshCentral login2 template. No form handling. */
+/* Pure presentation on native MeshCentral login templates. No form handling. */
 // Seed the loading canvas before the login body is parsed; scoped CSS only.
 try {
  if(localStorage.getItem('meshcentralnewlook.loginMode.v1')==='light')document.documentElement?.classList?.add('mcd-login-seed-light');
  if(/\/terms\/?$/.test(window.location?.pathname||''))document.documentElement?.classList?.add('mcd-info-seed');
 }catch(error){}
 document.addEventListener('DOMContentLoaded',async function(){
- if(!document.body.classList.contains('login')||!document.getElementById('loginpanelform')){await mcdNativeInfo();return;}
+ const byId=id=>document.getElementById(id);
+ const modern=!!byId('loginpanelform');
+ const legacy=!!byId('loginpanel')&&!!byId('tokenpanel')&&!!byId('loginButton')&&!!byId('tokenOkButton');
+ const mobile=legacy&&!document.body.classList.contains('login')&&!!byId('page_content')&&!!byId('masthead');
+ if((!document.body.classList.contains('login')&&!mobile)||(!modern&&!legacy)){await mcdNativeInfo();return;}
  const release=()=>document.body.classList.add('mcd-login-release');
- const cell=document.getElementById('logincell');if(!cell){release();return;}
+ const cell=byId('logincell')||(mobile?byId('loginpanel')?.parentElement:null);if(!cell){release();return;}
  // An uncached, owned preference document must be present before applying any login styling.
  let value, timer;
  const controller=typeof AbortController==='function'?new AbortController():null;
@@ -19,7 +23,33 @@ document.addEventListener('DOMContentLoaded',async function(){
  if(value?.schema!=='mcd-login-copy-v1'){release();return;}
  const title=Array.from(cell.children).find(n=>n.tagName==='DIV'&&n.style.fontSize==='46px');
  if(title)title.classList.add('mcd-original-brand');
- document.body.classList.add('mcd-auth','mcd-default-wallpaper');
+ const nativeFlag=key=>{try{return getComputedStyle(document.documentElement).getPropertyValue('--mcd-native-'+key).trim()==='1';}catch(error){return false;}};
+ const nativeWelcome=nativeFlag('welcome-picture'), nativeWelcomeText=nativeFlag('welcome-text');
+ document.body.classList.add('login','mcd-auth','mcd-default-wallpaper');
+ if(!modern)document.body.classList.add('mcd-auth-legacy');
+ if(mobile){document.body.classList.add('mcd-auth-mobile-legacy');if(!document.body.id)document.body.id='body';}
+ document.body.classList.toggle('mcd-native-welcome-text',nativeWelcomeText);
+ document.body.classList.toggle('mcd-native-welcome-fullscreen',nativeFlag('welcome-fullscreen'));
+ // Native public branding routes are the only image sources; no config paths or HTML are injected.
+ const brandLogo=nativeFlag('login-picture')?'loginlogo.png':nativeFlag('title-picture')?'logo.png':null;
+ if(brandLogo){
+  let logo=byId('loginPicture');
+  if(!logo){logo=document.createElement('img');logo.id='mcd-native-login-logo';cell.prepend(logo);}
+  logo.classList.add('mcd-native-login-logo');logo.src=brandLogo;logo.alt='Server logo';
+ }
+ // Classic forms keep their existing native controls and submit handlers.
+ // Give the legacy credential labels equivalent placeholders, then suppress only
+ // the adjacent visual labels and duplicate login caption.
+ if(!modern){
+  for(const id of ['username','password','tokenInput']){
+   const field=byId(id);if(!field)continue;
+   const label=field.closest?.('td')?.previousElementSibling;
+   const labelText=label?.textContent?.trim().replace(/:$/,'');
+   if(labelText){field.placeholder=labelText;field.setAttribute('aria-label',labelText);label.classList.add('mcd-auth-native-field-label');}
+  }
+  const oldCaption=byId('loginuserpassdiv')?.firstElementChild||byId('loginpanel')?.querySelector?.('form > div > b')?.parentElement;
+  if(oldCaption?.querySelector?.('b'))oldCaption.classList.add('mcd-auth-native-caption');
+ }
  // This public preference is local to this login origin and never changes
  // an authenticated user's account settings or the administrator's defaults.
  const modeKey='meshcentralnewlook.loginMode.v1';
@@ -60,10 +90,12 @@ document.addEventListener('DOMContentLoaded',async function(){
    }
   }catch(error){custom=false;}
   const reduced=custom&&animated&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  document.body.classList.toggle('mcd-login-picture',custom);
+  const useNative=!custom&&nativeWelcome;
+  document.body.classList.toggle('mcd-native-welcome-picture',useNative);
+  document.body.classList.toggle('mcd-login-picture',custom||useNative);
   document.body.classList.toggle('mcd-login-gif',custom&&animated&&!reduced);
   document.body.classList.toggle('mcd-login-background-hidden',reduced);
-  document.body.classList.toggle('mcd-default-wallpaper',!custom||reduced);
+  document.body.classList.toggle('mcd-default-wallpaper',(!custom&&!useNative)||reduced);
   bgToggle.textContent='Hide background';
  }
  const bgToggle=document.createElement('button');bgToggle.type='button';bgToggle.id='mcd-login-background-toggle';bgToggle.textContent='Hide background';
@@ -73,7 +105,15 @@ document.addEventListener('DOMContentLoaded',async function(){
  document.head.append(bgLink);
  document.body.append(bgToggle);
 
- const subtitle=typeof value.subtitle==='string'&&value.subtitle.length<=64&&!/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(value.subtitle)?value.subtitle.trim():'MeshCentral';
+ let subtitle=typeof value.subtitle==='string'&&value.subtitle.length<=64&&!/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(value.subtitle)?value.subtitle.trim():'MeshCentral';
+ // Keep a New Look administrator's explicit subtitle; otherwise use the
+ // native server name rather than silently replacing custom textual branding.
+ const nativeHeading=title?.textContent||[byId('masthead')?.querySelector?.('.title')?.textContent,byId('masthead')?.querySelector?.('.title2')?.textContent].filter(Boolean).join(' ')||document.title?.replace(/\s*-\s*Login\s*$/i,'')||'';
+ const nativeTitle=nativeHeading.trim();
+ if(subtitle==='MeshCentral'){
+  if(nativeTitle&&nativeTitle.length<=120)subtitle=nativeTitle;
+  else if(brandLogo&&!nativeTitle)subtitle='';
+ }
  for(const [id,heading] of [['loginpanel',"This is the login you’re looking for."],['tokenpanel','One more step.']]){
   const panel=document.getElementById(id);if(!panel)continue;
   const b=document.createElement('div');b.className='mcd-brand';b.textContent=subtitle;

@@ -31,13 +31,12 @@ test('clean single-domain installation exposes only owned public assets and pres
     release2();
 });
 test('existing custom public/view overrides and multi-domain setups remain untouched', t => {
-    for (const kind of ['domain','global','views','multiple','classic']) {
+    for (const kind of ['domain','global','views','multiple']) {
         const server = make(t), d = server.config.domains[''];
         if (kind==='domain') d.webpublicpath = '/custom/public';
         if (kind==='global') server.webPublicOverridePath = '/global/public';
         if (kind==='views') d.webviewspath = '/custom/views';
         if (kind==='multiple') server.config.domains.other = {sitestyle:2};
-        if (kind==='classic') d.sitestyle=1;
         const before = JSON.stringify(server.config);
         assert.equal(installNativeLogin(server,assets),null);
         assert.equal(JSON.stringify(server.config),before);
@@ -122,4 +121,20 @@ test('theme pack never shadows a pre-existing theme asset URL',t=>{
     const asset=path.join(original,'scripts/theme.js');fs.writeFileSync(asset,'existing theme script');
     assert.equal(installNativeLogin(server,assets),null);
     assert.equal(d.themepack,undefined);assert.equal(fs.readFileSync(asset,'utf8'),'existing theme script');
+});
+
+test('classic Style 1 is supported without changing admin branding or external files', t => {
+  const server=make(t,{sitestyle:1,title:'Custom',title2:'Title',loginpicture:'login.png',welcomepicture:'welcome.jpg'}),d=server.config.domains[''];
+  const original=path.join(server.datapath,'external');fs.mkdirSync(original);d.webpublicpath=original;
+  fs.writeFileSync(path.join(original,'keep.txt'),'preserve');
+  const before=JSON.stringify(server.config);
+  const release=installNativeLogin(server,assets);
+  assert.equal(typeof release,'function');
+  assert.equal(d.webpublicpath,original);
+  assert.deepEqual(d.customfiles,[{scope:['login','login-mobile'],css:['theme.css'],js:['theme.js']}]);
+  const css=fs.readFileSync(path.join(server.datapath,'theme-pack',d.themepack,'public/styles/theme.css'),'utf8');
+  assert.match(css,/--mcd-native-login-picture:1/);
+  assert.match(css,/--mcd-native-welcome-picture:1/);
+  assert.equal(fs.readFileSync(path.join(original,'keep.txt'),'utf8'),'preserve');
+  release();assert.equal(JSON.stringify(server.config),before);
 });

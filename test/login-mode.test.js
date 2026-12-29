@@ -55,19 +55,16 @@ test('custom image styling remains authoritative across mode switches and GIF re
  x=await loadLogin({upload:'image/gif'});x.ids.get('mcd-login-background-toggle').events.click();assert(x.classes.has('mcd-default-wallpaper'));assert(x.classes.has('mcd-login-background-hidden'));
  x.ids.get('mcd-login-background-toggle').events.click();assert(!x.classes.has('mcd-default-wallpaper'));assert(!x.classes.has('mcd-login-background-hidden'));
 });
-test('both sign-in modes share one transparent original ribbon artwork and neutral native fields',()=>{
- const images=[...css.matchAll(/data:image\/svg\+xml;base64,([A-Za-z0-9+/=]+)/g)];
- assert.equal(images.length,1,'one packaged transparent artwork is shared by both modes');
- const svg=Buffer.from(images[0][1],'base64').toString('utf8');
- assert.match(svg,/viewBox="0 0 1920 1080"/);
- assert.match(svg,/linearGradient/);assert.match(svg,/stop-opacity/);
- assert(!/<image|<foreignObject|<script/i.test(svg),'no embedded screenshots, remote images or script');
+test('plain sign-in and OTP use the approved monochrome surfaces and focus treatment',()=>{
+ assert.equal([...css.matchAll(/data:image\/svg\+xml;base64,([A-Za-z0-9+/=]+)/g)].length,0,'no built-in patterned wallpaper');
  assert.match(css,/mcd-auth-light\s*\{[^}]*--mcd-auth-canvas:#fff/s);
- assert.match(css,/mcd-auth-light\s*\{[^}]*--mcd-auth-gradient:linear-gradient\(105deg,#34495A,#536B7C\)/s);
  assert.match(css,/mcd-auth[^}]*--mcd-auth-canvas:#000/s);
- assert.match(css,/mcd-auth[^}]*--mcd-auth-gradient:linear-gradient\(105deg,#34495A,#536B7C\)/s);
- assert.match(css,/background:var\(--mcd-auth-canvas[^}]*data:image\/svg\+xml/);
- assert.match(css,/mcd-login-picture:not\(\.mcd-login-background-hidden\)\s*\{[^}]*--mcd-auth-canvas:#000!important/s,'transparent uploaded images keep the same underlying canvas in both modes');
+ assert.match(css,/body\.mcd-auth\.mcd-default-wallpaper :is\(#username,#password,#tokenInput\)\{[^}]*background:#222222!important;color:#F0F0F0!important/s);
+ assert.match(css,/mcd-default-wallpaper :is\(#username,#password,#tokenInput\):focus\{[^}]*outline:2px solid #F0F0F0!important/s);
+ assert.match(css,/mcd-default-wallpaper\.mcd-auth-light :is\(#username,#password,#tokenInput\):focus\{[^}]*outline:2px solid #101012!important/s);
+ assert.match(css,/mcd-default-wallpaper :is\(#loginButton,#tokenOkButton[^}]*\{[^}]*background:#F0F0F0!important;color:#101012!important[^}]*opacity:1!important/s);
+ assert.match(css,/mcd-default-wallpaper\.mcd-auth-light :is\(#loginButton,#tokenOkButton[^}]*\{[^}]*background:#101012!important;color:#F0F0F0!important[^}]*opacity:1!important/s);
+ assert.match(css,/mcd-login-picture:not\(\.mcd-login-background-hidden\)\s*\{[^}]*--mcd-auth-canvas:#000!important/s);
 });
 
 test('mode selector shows only the active upload and uses a circular SVG icon',async()=>{

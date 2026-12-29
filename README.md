@@ -2,7 +2,7 @@
 
 A modern fleet-health dashboard **and** a cohesive interface for [MeshCentral](https://meshcentral.com/). See what needs attention, explore device statistics, and personalize the native console without replacing MeshCentral or deploying another agent.
 
-**v1.1.0** · MeshCentral 1.3.2+ · [Apache 2.0](LICENSE) · [Changelog](CHANGELOG.md)
+**v1.1.1** · MeshCentral 1.3.2+ · [Apache 2.0](LICENSE) · [Changelog](CHANGELOG.md)
 
 ![Core dark overview](docs/screenshots/newlook-default-dark.png)
 
@@ -18,7 +18,7 @@ A modern fleet-health dashboard **and** a cohesive interface for [MeshCentral](h
 
 4. Install, then reload. The new dashboard appears in the main navigation. The first administrator selects the initial look; regular users may choose their own or use the server default.
 
-> Upgrading from v1.0.0 preserves saved preferences. Back up your server before upgrading and restart MeshCentral after plugin changes. Older experimental installations numbered above v1.1.0 may require a manual migration.
+> Upgrading from v1.0.0 preserves saved preferences. Back up your server before upgrading and restart MeshCentral after plugin changes. Older experimental installations numbered above v1.1.1 may require a manual migration.
 
 > New Look is an independent plugin with ID `meshcentralnewlook`. Disable the original Maxdorx Dashboard (`meshcentraldashboard`) and MeshCentral Modern Dashboard (`meshcentralmoderndashboard`) before enabling it. Do not use an older plugin's update button to migrate. Keep backups and restart MeshCentral after plugin changes.
 
@@ -47,7 +47,7 @@ All screenshots use synthetic test data.
 - **Custom Overview cards:** optional additional charts with per-card chart styles and responsive small/medium/large sizing, Move to top ordering; User Activity and Location pair above Priority Issues only when both are enabled. Duplicate cards are rejected; default cards remain fixed.
 - **Personal appearance:** each account can choose a style, mode and saved Core accent independently. Switch between modes from the profile menu. Reset follows server defaults.
 - **Native console:** consistent primary and secondary navigation in either layout, dialogs, device lists, sticky headings, dropdowns, grouped devices and unobtrusive scroll areas. The desktop side navigation can collapse to an icon rail with hover labels and a remembered per-account browser preference. Server branding is hidden when collapsed, and long names scroll inline and reveal their full text in a mouse tooltip when expanded. The top navigation has no collapse toggle. Default profile photos are replaced by a modern theme-aware avatar; custom photos remain intact.
-- **Server identity and sign-in:** administrator-only display name/logo, login headings and separate light/dark GIF, PNG or JPEG backgrounds. The sign-in mode can be selected before authentication. Native sign-in, recovery and MFA are preserved.
+- **Server identity and sign-in:** administrator-only display name/logo, login headings and separate light/dark GIF, PNG or JPEG backgrounds. The default sign-in is black or white, with opaque action buttons and an optional custom background. Sign-in mode can be selected before authentication. Native branding, sign-in, recovery and MFA are preserved on supported standard layouts.
 - **First-run setup:** a dedicated look chooser and theme-aware loading transition. The administrator defines the initial look and users can personalize afterward.
 
 ### All Devices
