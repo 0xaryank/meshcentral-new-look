@@ -4,7 +4,7 @@ A modern fleet-health dashboard **and** a cohesive interface for [MeshCentral](h
 
 **v1.1.1** · MeshCentral 1.3.2+ · [Apache 2.0](LICENSE) · [Changelog](CHANGELOG.md)
 
-![Core dark overview](docs/screenshots/newlook-default-dark.png)
+![Core dark overview](docs/screenshots/v1.1.1/newlook-default-dark.png)
 
 ## Install
 
@@ -29,14 +29,14 @@ Each style has its own surface, chart and navigation language. Light and dark ve
 | Core | Bento |
 | --- | --- |
 | Layered glass, gradient accents and optional custom accent color. | Bold asymmetric tiles, compact colorful chart segments and restrained navigation. |
-| ![Core dark](docs/screenshots/newlook-default-dark.png) | ![Bento dark](docs/screenshots/newlook-bento-dark.png) |
-| ![Core light](docs/screenshots/newlook-default-light.png) | ![Bento light](docs/screenshots/newlook-bento-light.png) |
+| ![Core dark](docs/screenshots/v1.1.1/newlook-default-dark.png) | ![Bento dark](docs/screenshots/v1.1.1/newlook-bento-dark.png) |
+| ![Core light](docs/screenshots/v1.1.1/newlook-default-light.png) | ![Bento light](docs/screenshots/v1.1.1/newlook-bento-light.png) |
 
 | Matrix | Form |
 | --- | --- |
 | Dotted engineering-grid canvas, segmented charts and a dotted OS donut. | Soft sculpted panels and recessed controls, with a consistent shadow system. |
-| ![Matrix dark](docs/screenshots/newlook-matrix-dark.png) | ![Form dark](docs/screenshots/newlook-form-dark.png) |
-| ![Matrix light](docs/screenshots/newlook-matrix-light.png) | ![Form light](docs/screenshots/newlook-form-light.png) |
+| ![Matrix dark](docs/screenshots/v1.1.1/newlook-matrix-dark.png) | ![Form dark](docs/screenshots/v1.1.1/newlook-form-dark.png) |
+| ![Matrix light](docs/screenshots/v1.1.1/newlook-matrix-light.png) | ![Form light](docs/screenshots/v1.1.1/newlook-form-light.png) |
 
 All screenshots use synthetic test data.
 
@@ -52,27 +52,27 @@ All screenshots use synthetic test data.
 
 ### All Devices
 
-![All Devices](docs/screenshots/newlook-all-devices.png)
+![All Devices](docs/screenshots/v1.1.1/newlook-all-devices.png)
 
 ### Collapsible sidebar
 
-![Collapsed sidebar with synthetic demo devices](docs/screenshots/newlook-sidebar-collapsed.png)
+![Collapsed sidebar with synthetic demo devices](docs/screenshots/v1.1.1/newlook-sidebar-collapsed.png)
 
 ### Native My Devices
 
-![Native device list](docs/screenshots/newlook-native-devices.png)
+![Native device list](docs/screenshots/v1.1.1/newlook-native-devices.png)
 
 ### Sign-in
 
-![Dark sign-in](docs/screenshots/newlook-signin.png)
+![Dark sign-in](docs/screenshots/v1.1.1/newlook-signin.png)
 
-![Light sign-in](docs/screenshots/newlook-signin-light.png)
+![Light sign-in](docs/screenshots/v1.1.1/newlook-signin-light.png)
 
 ## Compatibility
 
 The host theme applies to supported native MeshCentral pages and compatible same-origin plugin frames while New Look is enabled. Verified on an isolated test instance with Maxdorx Inventory 1.7.0, Endpoint Security 1.3.9 and ScriptTask 2.2.1 across all eight appearances. New Look does not modify third-party plugin source.
 
-![Endpoint Security Matrix device-table scroll regression, with synthetic demo data](docs/screenshots/newlook-compatibility-security.png)
+![Endpoint Security Matrix device-table scroll regression, with synthetic demo data](docs/screenshots/v1.1.1/newlook-compatibility-security.png)
 
 Highly customized or external frames may retain their own styles. The desktop theme targets MeshCentral's Pulse interface; unsupported mobile components and legacy layouts can retain native appearance.
 
