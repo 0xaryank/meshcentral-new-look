@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.1.2
+
+- Makes the previously verified v1.1.1 revisions available as a normal plugin update: Device/List defaults, single navigation selection, plain Matrix collapse border and neutral light first-sign-in button/selection outlines.
+- No additional UI or functional changes; existing saved preferences remain respected.
+
 ## v1.1.1
 
 - Unified the sign-in and OTP appearance across supported classic and modern login layouts; preserved native authentication and custom login/branding assets. Default backgrounds are plain black and white, with fully opaque primary buttons.
