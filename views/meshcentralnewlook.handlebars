@@ -86,31 +86,43 @@ body.fd-page { --fd-panel: #24282b; --fd-ink: var(--mcd-ink,#edf0f2); --fd-mut: 
 .fd-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
 .fd-card { grid-column: span 3; border: 1px solid var(--fd-line); background: var(--fd-glass); border-radius: 7px; }
 .fd-card.w4 { grid-column: span 4; }
-.fd-extra-charts { margin-top: 16px; grid-template-columns: repeat(auto-fit,minmax(min(100%,310px),1fr)); flex: none !important; }
-#fdApp:has(> .fd-extra-charts) > .fd-over { flex: none !important; }
-.fd-extra-charts > .fd-card.w4 { grid-column: auto; min-width: 0; }
-/* Optional chart sizes have explicit widths even when every card is Medium.
-   Small keeps the existing responsive width; Medium and Large are distinct.
-   Built-in charts and the separate Location grid are not matched. */
-@supports (container-type:inline-size){
-  .fd-extra-charts:has(>[data-overview-size]){
-    container-type:inline-size;grid-template-columns:repeat(12,minmax(0,1fr));
-  }
-  .fd-extra-charts:has(>[data-overview-size])>[data-overview-size]{grid-column:span 12}
-  @container (min-width:620px){
-    .fd-extra-charts:has(>[data-overview-size])>[data-overview-size=small]{grid-column:span 6}
-    .fd-extra-charts:has(>[data-overview-size])>[data-overview-size=medium]{grid-column:span 8}
-  }
-  @container (min-width:900px){
-    .fd-extra-charts:has(>[data-overview-size])>[data-overview-size=small]{grid-column:span 4}
-    .fd-extra-charts:has(>[data-overview-size])>[data-overview-size=medium]{grid-column:span 6}
-    .fd-extra-charts:has(>[data-overview-size])>[data-overview-size=large]{grid-column:span 8}
-  }
-  @container (min-width:1240px){
-    .fd-extra-charts:has(>[data-overview-size])>[data-overview-size=small]{grid-column:span 3}
-    .fd-extra-charts:has(>[data-overview-size])>[data-overview-size=large]{grid-column:span 9}
-  }
+.fd-extra-charts { margin-top:16px; grid-template-columns:repeat(12,minmax(0,1fr)); flex:none!important; container-type:inline-size;
+  /* Optional charts use a separate, restrained data palette. Existing
+     health/status tokens and every built-in card remain untouched. */
+  --fd-extra-p0:var(--fd-link);--fd-extra-p1:#D5A465;--fd-extra-p2:#929EAD;--fd-extra-p3:#B19BDD;--fd-extra-p4:#7DBBB9;--fd-extra-p5:#D99A91;
+  --fd-extra-patch:var(--fd-extra-p0);--fd-extra-disk:var(--fd-extra-p4);--fd-extra-uptime:var(--fd-extra-p3);--fd-extra-caution:var(--fd-extra-p1);--fd-extra-alert:#D98C80;
+  --fd-extra-active:var(--fd-extra-p0);--fd-extra-signed:var(--fd-extra-p4);
 }
+#fdApp:has(.fd-extra-charts) > .fd-over { flex:none!important; }
+.fd-extra-charts.fd-featured-charts{grid-column:1/-1!important;margin-top:0;min-width:0;gap:inherit}
+.fd-extra-charts>[data-overview-size]{grid-column:span var(--fd-chart-span,12)!important;min-width:0}
+/* CSS guarantees mobile stacking immediately, including while the resize
+   observer is waiting for its scheduled frame in a backgrounded browser. */
+@container (max-width:619px){.fd-extra-charts>[data-overview-size]{grid-column:span 12!important}}
+@container (max-width:280px){
+  .fd-extra-charts .fd-design-body[data-chart-design=line] .fd-health-rows{padding-inline:10px}
+  .fd-extra-charts .fd-design-body[data-chart-design=line] .fd-health-row{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+  .fd-extra-charts .fd-design-body[data-chart-design=line] .fd-health-row>span:first-child{overflow-wrap:anywhere}
+  .fd-extra-charts .fd-design-body[data-chart-design=line] .fd-health-track{grid-column:1/-1}
+}
+.mcd-light .fd-extra-charts{--fd-extra-p1:#996225;--fd-extra-p2:#667484;--fd-extra-p3:#7552A6;--fd-extra-p4:#327D78;--fd-extra-p5:#A55E57;--fd-extra-alert:#9A4035}
+.mcd-family-bento .fd-extra-charts{--fd-extra-p0:#A7C47A;--fd-extra-p1:#DAB486;--fd-extra-p2:#939EAA;--fd-extra-p3:#B8AAD2;--fd-extra-p4:#9DB7DA;--fd-extra-p5:#D99A91}
+.mcd-light.mcd-family-bento .fd-extra-charts{--fd-extra-p0:#42654D;--fd-extra-p1:#956A35;--fd-extra-p2:#667484;--fd-extra-p3:#7862A0;--fd-extra-p4:#536F9C;--fd-extra-p5:#A45E58}
+.mcd-family-matrix .fd-extra-charts{--fd-extra-p0:var(--fd-ink);--fd-extra-p1:#E9B949;--fd-extra-p2:#777982;--fd-extra-p3:#B5A5D0;--fd-extra-p4:#93ADC4;--fd-extra-p5:#D9998D;--fd-extra-active:var(--fd-extra-p4);--fd-extra-signed:var(--fd-extra-p0);--fd-extra-patch:#78AEEA;--fd-extra-disk:var(--fd-extra-p0)}
+.mcd-light.mcd-family-matrix .fd-extra-charts{--fd-extra-p1:#805300;--fd-extra-p2:#777982;--fd-extra-p3:#7456A6;--fd-extra-p4:#396B70;--fd-extra-p5:#A64A42;--fd-extra-patch:#196DAA}
+.mcd-family-form .fd-extra-charts{--fd-extra-p0:#A9B9FF;--fd-extra-p1:#D7B480;--fd-extra-p2:#9299AF;--fd-extra-p3:#C2A9DB;--fd-extra-p4:#8DBCC8;--fd-extra-p5:#D39B96}
+.mcd-light.mcd-family-form .fd-extra-charts{--fd-extra-p0:#485D99;--fd-extra-p1:#94642C;--fd-extra-p2:#65718C;--fd-extra-p3:#805E9E;--fd-extra-p4:#367F88;--fd-extra-p5:#A45B56}
+.mcd-family-bento .fd-extra-charts,.mcd-family-form .fd-extra-charts{--fd-extra-windows:#81AAFD;--fd-extra-linux:#F7BC4A;--fd-extra-macos:#48D880}
+.mcd-light.mcd-family-bento .fd-extra-charts,.mcd-light.mcd-family-form .fd-extra-charts{--fd-extra-windows:#245BCC;--fd-extra-linux:#946000;--fd-extra-macos:#0C7247}
+.mcd-family-matrix .fd-extra-charts{--fd-extra-windows:var(--fd-ink);--fd-extra-linux:#E9B949;--fd-extra-macos:#777982}
+.mcd-light.mcd-family-matrix .fd-extra-charts{--fd-extra-windows:#0074D4;--fd-extra-linux:#C56B00;--fd-extra-macos:#8449C9}
+.mcd-family-matrix .fd-extra-charts .fd-health-track i,.mcd-family-matrix .fd-extra-charts .fd-design-bar-track i,.mcd-family-matrix .fd-extra-charts .fd-location-piece{mask-image:repeating-linear-gradient(to right,#000 0 4px,transparent 4px 7px)}
+.mcd-family-matrix .fd-extra-charts .fd-design-column-track i{mask-image:repeating-linear-gradient(to top,#000 0 4px,transparent 4px 7px)}
+.fd-location-split{padding:16px;display:grid;gap:14px}
+.fd-location-track{display:flex;gap:3px;height:18px;border-radius:6px;overflow:hidden;background:var(--fd-track)}
+.fd-location-piece{border:0!important;min-width:0;min-height:0!important;padding:0!important;border-radius:0!important;background:var(--fd-location-paint)!important;box-shadow:none!important}
+.fd-location-legend{display:grid;gap:8px}
+.fd-location-legend .fd-design-legend-row{width:100%}
 .fd-extra-charts>[data-overview-size=small] .fd-line svg{height:150px}
 .fd-extra-charts>[data-overview-size=large] .fd-line svg{height:240px}
 .fd-extra-charts>[data-overview-size=large] .fd-design-column-track{min-height:150px}
@@ -169,6 +181,38 @@ body.fd-page { --fd-panel: #24282b; --fd-ink: var(--mcd-ink,#edf0f2); --fd-mut: 
 .fd-design-donut figure small{font-size:10px;color:var(--fd-mut);font-weight:400}
 .fd .fd-design-legend-row{grid-template-columns:8px minmax(0,1fr) auto;font-size:12px;padding:3px;min-height:26px}
 .fd-design-legend-row i{height:8px;width:8px;border-radius:2px}
+/* OS versions use platform logos, never an extra categorical color swatch. */
+.fd [data-overview-chart=osVersions] .fd-os-version-legend-row{font-size:12px;padding:4px 0;min-height:28px;gap:8px}
+.fd [data-overview-chart=osVersions] .fd-os-version-legend-row .fd-platform-label{min-width:0;overflow-wrap:anywhere;white-space:normal}
+.fd-os-treemap{position:relative;width:100%;aspect-ratio:2.3;min-height:110px;max-height:185px;margin:2px 0 12px}
+.fd .fd-os-treemap-tile{position:absolute;left:var(--tile-x);top:var(--tile-y);width:var(--tile-w);height:var(--tile-h);padding:0;min-height:0;overflow:hidden;border:0;box-shadow:inset 0 0 0 2px var(--fd-panel);border-radius:6px;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;background:color-mix(in srgb,var(--tile-color) 28%,var(--fd-panel));color:var(--fd-ink)}
+.fd .fd-os-treemap-tile:not(:disabled):hover{background:color-mix(in srgb,var(--tile-color) 43%,var(--fd-panel))}
+.fd-os-treemap-tile b{font-size:clamp(12px,1.4vw,20px);line-height:1.1}
+.fd-os-treemap-tile small{font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fd-os-treemap-tile .mcd-os-icon{height:16px;width:16px;flex:none}
+.fd-os-treemap-legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0 16px}
+@container(max-width:300px){.fd-os-treemap-tile small{display:none}}
+
+.fd-os-treemap-scroll{overflow-y:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior-y:auto}
+.fd-os-treemap-scroll::-webkit-scrollbar{display:none;width:0;height:0}
+.fd-os-treemap-scroll:focus-visible{outline:1px solid var(--fd-line);outline-offset:2px}
+.fd .fd-os-show-more{margin-top:7px;min-height:28px;font-size:12px}
+/* Matrix treemap only: stable shades identify versions within each OS family. */
+.mcd-family-matrix .fd-extra-charts{
+ --fd-treemap-win-0:#75AAE8;--fd-treemap-win-1:#4C88C2;--fd-treemap-win-2:#9CC5EC;--fd-treemap-win-3:#5DA6CA;--fd-treemap-win-4:#A0B3E5;--fd-treemap-win-5:#6C9BC7;--fd-treemap-win-6:#C0D8F5;--fd-treemap-win-7:#5279AF;
+ --fd-treemap-linux-0:#E9B949;--fd-treemap-linux-1:#C58F46;--fd-treemap-linux-2:#F2D18C;--fd-treemap-linux-3:#D69E65;--fd-treemap-linux-4:#F6B471;--fd-treemap-linux-5:#AD8448;--fd-treemap-linux-6:#F3D9A7;--fd-treemap-linux-7:#CDA064;
+ --fd-treemap-mac-0:#B5A5D0;--fd-treemap-mac-1:#8D84B5;--fd-treemap-mac-2:#D2BDD8;--fd-treemap-mac-3:#A18DCE;--fd-treemap-mac-4:#C8A5B5;--fd-treemap-mac-5:#989BC8;--fd-treemap-mac-6:#DFD0EC;--fd-treemap-mac-7:#736B9A;
+}
+.mcd-light.mcd-family-matrix .fd-extra-charts{
+ --fd-treemap-win-0:#2077C9;--fd-treemap-win-1:#476DAC;--fd-treemap-win-2:#4B93D0;--fd-treemap-win-3:#287EAA;--fd-treemap-win-4:#667FC0;--fd-treemap-win-5:#38689E;--fd-treemap-win-6:#89ACD8;--fd-treemap-win-7:#27558D;
+ --fd-treemap-linux-0:#B77C13;--fd-treemap-linux-1:#9D641F;--fd-treemap-linux-2:#D4A758;--fd-treemap-linux-3:#B77C46;--fd-treemap-linux-4:#BF691D;--fd-treemap-linux-5:#8D6A2C;--fd-treemap-linux-6:#E0BB7A;--fd-treemap-linux-7:#A98753;
+ --fd-treemap-mac-0:#8165B2;--fd-treemap-mac-1:#695A96;--fd-treemap-mac-2:#A38ABA;--fd-treemap-mac-3:#9670B7;--fd-treemap-mac-4:#AE8097;--fd-treemap-mac-5:#7F82AA;--fd-treemap-mac-6:#B9A5CB;--fd-treemap-mac-7:#5C527D;
+}
+.mcd-family-matrix .fd .fd-os-treemap-tile{background-color:color-mix(in srgb,var(--tile-color) 19%,var(--fd-panel));background-image:radial-gradient(circle,color-mix(in srgb,var(--tile-color) 32%,transparent) .7px,transparent .9px);background-size:6px 6px}
+.mcd-family-matrix .fd .fd-os-treemap-tile:not(:disabled):hover{background-color:color-mix(in srgb,var(--tile-color) 33%,var(--fd-panel));background-image:radial-gradient(circle,color-mix(in srgb,var(--tile-color) 42%,transparent) .7px,transparent .9px);background-size:6px 6px}
+.mcd-family-matrix .fd .fd-os-treemap-tile :is(b,small){text-shadow:0 0 3px var(--fd-panel),0 0 6px var(--fd-panel)}
+
+
 @container(max-width:300px){.fd-design-donut{grid-template-columns:1fr}.fd-design-donut figure{max-width:135px;margin:auto}}
 @container (min-width:301px){
  .fd-extra-charts>[data-overview-size=small] .fd-design-donut{grid-template-columns:minmax(100px,135px) minmax(0,1fr)}
@@ -514,6 +558,10 @@ html.fd-page.mcd-light .fd .fd-severity-tag[data-severity=warning] { --fd-tag-to
 /* Modal open: freeze the page at its current position while retaining scroll within the dialog. */
 html.fd-page:has(#fdDialog[open]), html.fd-page:has(#fdDialog[open]) body.fd-page { overflow: hidden; overscroll-behavior: none; }
 .fd dialog { overscroll-behavior: contain; }
+/* The host supplies the full-screen centre, relative to this iframe. */
+.fd #fdDialog[open] { position:fixed; inset:auto; margin:0; left:var(--mcd-modal-center-x,50%); top:var(--mcd-modal-center-y,50%); transform:translate(-50%,-50%);
+ max-inline-size:min(94vw,var(--mcd-modal-center-max-width,94vw));max-block-size:min(88vh,var(--mcd-modal-center-max-height,88vh)); }
+
 @media (max-width: 420px) {
   .fd nav button { padding-inline: clamp(7px, calc(7vw - 11px), 17px); }
   .fd-top, .fd-grid { gap: 10px; }
@@ -703,10 +751,9 @@ html.fd-page.mcd-family-matrix.mcd-light :is(.fd-summary-key,.fd-summary-segment
 html.fd-page.mcd-family-matrix.mcd-light :is(.fd-summary-key,.fd-summary-segment)[data-group=security]{--group:#D2282E}
 html.fd-page.mcd-family-matrix.mcd-light :is(.fd-summary-key,.fd-summary-segment)[data-group=patching]{--group:#0074D4}
 html.fd-page.mcd-family-matrix.mcd-light :is(.fd-summary-key,.fd-summary-segment)[data-group=connectivity]{--group:#8449C9}
-html.fd-page.mcd-family-matrix.mcd-light .fd-reference-attention .fd-attention-count{color:#AD430C}
-html.fd-page.mcd-family-matrix.mcd-light .fd-reference-metric[data-metric=total] b{color:#0066C5}
-html.fd-page.mcd-family-matrix.mcd-light .fd-reference-metric[data-metric=online] b{color:#087F3A}
-html.fd-page.mcd-family-matrix.mcd-light .fd-reference-metric[data-metric=offline] b{color:#A9530A}
+/* Neutral device counts in both Matrix appearances; preserve chart and status colors. */
+html.fd-page.mcd-family-matrix .fd-reference-metric:is([data-metric=total],[data-metric=online],[data-metric=offline]) b,
+html.fd-page.mcd-family-matrix .fd-num:is([data-status="total devices"],[data-status=online],[data-status=offline]) b{color:var(--fd-ink)}
 /* Form: tactile raised/recessed surfaces, native interaction affordances retained. */
 html.fd-page.mcd-family-form body.fd-page{--form-raised:9px 9px 19px #0009,-5px -5px 16px #ffffff06;--form-inset:inset 4px 4px 8px #000a,inset -3px -3px 8px #ffffff09}
 html.fd-page.mcd-family-form.mcd-light body.fd-page{--form-raised:8px 8px 17px #9BA7B86D,-7px -7px 18px #FFFFFFCD;--form-inset:inset 4px 4px 8px #A4AFC071,inset -4px -4px 9px #FFFFFFC0}
@@ -849,12 +896,19 @@ html.fd-page:not(:is(.mcd-family-bento,.mcd-family-matrix,.mcd-family-form)) .fd
 .fd-chart-first-grid>.fd-reference-os .fd-os-content{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px}
 .fd-chart-first-grid>.fd-reference-os .fd-os-list .fd-platform-legend{min-height:36px}
 .fd-chart-first-grid>.fd-priority-table-card{grid-column:1/-1;grid-row:3}
+.fd-reference-grid>.fd-featured-charts{grid-row:3}
+.fd-reference-grid:has(>.fd-featured-charts)>.fd-priority-table-card{grid-row:4}
+@media(max-width:1080px){
+ .fd-bento-grid>.fd-featured-charts{grid-row:4}
+ .fd-bento-grid:has(>.fd-featured-charts)>.fd-priority-table-card{grid-row:5}
+}
+@media(max-width:650px){.fd-reference-grid>.fd-featured-charts,.fd-reference-grid:has(>.fd-featured-charts)>.fd-priority-table-card{grid-row:auto!important}}
 .fd-chart-first-grid .fd-reference-metric span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(min-width:1081px) and (min-height:720px){
- body.fd-fill #fdApp:not(:has(>.fd-grid,>.fd-msg))>.fd-chart-first-grid{flex:1 0 auto;grid-template-rows:minmax(132px,auto) minmax(205px,1fr) minmax(min-content,auto)}
- body.fd-fill #fdApp:not(:has(>.fd-grid,>.fd-msg))>.fd-chart-first-grid .fd-reference-timeline .fd-line{position:relative;min-height:140px;flex:1 1 auto}
- body.fd-fill #fdApp:not(:has(>.fd-grid,>.fd-msg))>.fd-chart-first-grid .fd-reference-timeline .fd-line svg{position:absolute;inset:0 20px 7px;width:calc(100% - 40px);height:calc(100% - 7px);max-height:none;min-height:0}
- body.fd-fill #fdApp:not(:has(>.fd-grid,>.fd-msg))>.fd-chart-first-grid.fd-no-priority{grid-template-rows:minmax(132px,auto) minmax(205px,1fr)}
+ body.fd-fill #fdApp:not(:has(>.fd-grid,>.fd-msg,.fd-featured-charts))>.fd-chart-first-grid{flex:1 0 auto;grid-template-rows:minmax(132px,auto) minmax(205px,1fr) minmax(min-content,auto)}
+ body.fd-fill #fdApp:not(:has(>.fd-grid,>.fd-msg,.fd-featured-charts))>.fd-chart-first-grid .fd-reference-timeline .fd-line{position:relative;min-height:140px;flex:1 1 auto}
+ body.fd-fill #fdApp:not(:has(>.fd-grid,>.fd-msg,.fd-featured-charts))>.fd-chart-first-grid .fd-reference-timeline .fd-line svg{position:absolute;inset:0 20px 7px;width:calc(100% - 40px);height:calc(100% - 7px);max-height:none;min-height:0}
+ body.fd-fill #fdApp:not(:has(>.fd-grid,>.fd-msg,.fd-featured-charts))>.fd-chart-first-grid.fd-no-priority{grid-template-rows:minmax(132px,auto) minmax(205px,1fr)}
 }
 @media(max-width:650px){
  .fd-chart-first-grid>:is(.fd-reference-attention,.fd-reference-metrics,.fd-reference-timeline,.fd-reference-os,.fd-priority-table-card){grid-column:1/-1!important;grid-row:auto!important}
@@ -1208,22 +1262,20 @@ function referenceAttention(d,hero){
     title,details,design==='default'?body:chartAlternativeBody(healthChart(d),design,()=>DRAW.overview(d)));
 }
 function referenceMetric(label,count,filter,kind){return h('button',clickable(filter,{class:'fd-card fd-reference-metric','data-metric':kind}),h('span',{},label),h('b',{class:'fd-matrix-type'},count));}
-function referenceOverview(d,priorityCard,extrasAbove,young){
+function referenceOverview(d,priorityCard,young){
   const family=activeFamily(), bento=family==='bento';
-  const priority=me.priorityCard&&!extrasAbove?priorityCard():null;
+  const priority=me.priorityCard?priorityCard():null;
   const timeline=h('section',{class:'fd-card fd-reference-timeline','data-overview-chart':'timeline','data-overview-design':'default'},h('div',{class:'fd-h'},'Connected agents',h('small',{class:'fd-mut'},'Last 24 hours')),young?h('small',{class:'fd-reference-since fd-mut'},'Since '+when(d.timeline.since)):'',h('div',{class:'fd-line'},svg('svg',{id:'fdLine',role:'img','aria-label':'Devices online during the last 24 hours'})));
   const os=chartWithDesign(referenceOS(d.systems),d,{id:'systems',title:'Operating systems',rows:d.systems},()=>DRAW.overview(d));
   const metrics=[referenceMetric('Total devices',d.total,'all:','total'),referenceMetric('Online',d.online,'on:Online','online'),referenceMetric('Offline',d.offline,'on:Offline','offline')];
-  const layout=bento?h('div',{class:'fd-reference-grid fd-bento-grid'},referenceAttention(d,true),timeline,os,...metrics,priority):
-      h('div',{class:'fd-reference-grid fd-chart-first-grid'+(priority?'':' fd-no-priority')},referenceAttention(d,false),h('section',{class:'fd-card fd-reference-metrics'},...metrics),timeline,os,priority);
-  const location=me.locationCard?h('div',{class:'fd-grid fd-extra-charts'},chartWithDesign(d.places?ring('Location',d.places,'trusted',['blue','c2','c5'],me.admin?h('button',{on:{click:()=>open('settings')}},'Trusted networks'):null):h('section',{class:'fd-card w4 fd-location'},h('div',{class:'fd-h'},'Location'),h('div',{class:'fd-pad'},'Add trusted networks in Settings.')),d,{id:'location',title:'Location',rows:d.places||[]},()=>DRAW.overview(d),!d.places)):'';
-  app.replaceChildren(d.total?'':h('div',{class:'fd-msg'},'No devices found. Install an agent from My Devices to get started.'),layout,location,
-    d.extraCharts?.length?h('div',{class:'fd-grid fd-extra-charts','aria-label':'Additional Overview charts'},d.extraCharts.map(c=>overviewOptionalChart(c,d))):'',
-    extrasAbove?h('div',{class:'fd-grid fd-extra-priority'},priorityCard()):'');
+  const layout=bento?h('div',{class:'fd-reference-grid fd-bento-grid'},referenceAttention(d,true),timeline,os,...metrics,renderOptionalOverview(d,true),priority):
+      h('div',{class:'fd-reference-grid fd-chart-first-grid'+(priority?'':' fd-no-priority')},referenceAttention(d,false),h('section',{class:'fd-card fd-reference-metrics'},...metrics),timeline,os,renderOptionalOverview(d,true),priority);
+  app.replaceChildren(d.total?'':h('div',{class:'fd-msg'},'No devices found. Install an agent from My Devices to get started.'),layout,renderOptionalOverview(d));
   drawLine();
 }
 let line = null;
 function drawLine() {
+  if(typeof layoutOptionalCharts==='function')layoutOptionalCharts();
   drawUserActivityHistory();
   const e = $('fdLine'); if (!e || !line) return;
   const box = e.getBoundingClientRect(), w = Math.max(200, box.width), H = Math.max(100, box.height), pts = line.points, known = pts.filter((p) => p.n !== null), max = Math.max(4, ...known.map((p) => p.n));
@@ -1280,9 +1332,9 @@ function statCard(c, redraw) {
 function chartDesignOptions(id,canList=true) {
   const choices=id==='timeline'?['step','columns','line']:
     id==='systems'||id==='location'?['bars','columns','line']:
-    id==='health'||id==='deviceActivity'?['columns','line','table']:['donut','columns','line'];
+    id==='health'||id==='deviceActivity'?['columns','line','table']:id==='osVersions'?['columns','line']:['donut','columns','line'];
   if(canList&&['deviceActivity','patch','disk','uptime'].includes(id))choices.push('list');
-  const names={default:id==='userActivity'?'Timeline':'Default',donut:'Donut',bars:'Bars',columns:'Columns',line:'Line',table:'Table',step:'Step line',list:'List'};
+  const names={default:id==='userActivity'?'Timeline':id==='osVersions'?'Treemap':'Default',donut:'Donut',bars:'Bars',columns:'Columns',line:'Line',table:'Table',step:'Step line',list:'List'};
   return ['default',...choices].map(key=>[key,names[key]]);
 }
 // Settings controls never redraw the page: optional-card design edits are staged
@@ -1320,27 +1372,53 @@ function chartDeviceListBody(c){
       h('td',{},h('span',{class:'fd-list-value'+(r.severity?' fd-'+r.severity:'')},r.value))))));
   return h('div',{class:'fd-overview-device-list'},table,h('div',{class:'fd-list-summary fd-mut'},'Showing '+list.rows.length+' of '+list.total+' matching '+(list.total===1?'device':'devices')));
 }
+function osTreemapColor(row,rows,fallback){
+  if(typeof activeFamily!=='function'||activeFamily()!=='matrix')return fallback;
+  const family=osBarPlatform(row.label),prefix={windows:'win',linux:'linux',macos:'mac'}[family];
+  if(!prefix)return fallback;
+  const names=rows.filter(r=>osBarPlatform(r.label)===family).map(r=>r.label).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+  return 'var(--fd-treemap-'+prefix+'-'+(Math.max(0,names.indexOf(row.label))%8)+')';
+}
+function osTreemapLayout(rows){
+  const tiles=[],items=rows.filter(r=>r.count>0).slice().sort((a,b)=>b.count-a.count);
+  function split(rs,x,y,w,h){
+    if(!rs.length)return;
+    if(rs.length===1){tiles.push({row:rs[0],x:x/2.3,y,w:w/2.3,h});return;}
+    const total=rs.reduce((n,r)=>n+r.count,0);let acc=0,at=1,best=Infinity;
+    for(let i=1;i<rs.length;i++){acc+=rs[i-1].count;const diff=Math.abs(total/2-acc);if(diff<best){best=diff;at=i;}}
+    const a=rs.slice(0,at),b=rs.slice(at),f=a.reduce((n,r)=>n+r.count,0)/total;
+    if(w>=h){split(a,x,y,w*f,h);split(b,x+w*f,y,w*(1-f),h);}
+    else{split(a,x,y,w,h*f);split(b,x,y+h*f,w,h*(1-f));}
+  }
+  split(items,0,0,2.3,1);return tiles;
+}
 function chartAlternativeBody(c,design,redraw) {
   if(design==='list')return chartDeviceListBody(c);
-  const colors=['var(--fd-blue)','var(--fd-c2)','var(--fd-good)','var(--fd-warning)','var(--fd-c5)','var(--fd-critical)'];
+  const colors=Array.from({length:6},(_,i)=>'var(--fd-extra-p'+i+')');
+  const semantic={patch:['var(--fd-extra-patch)','var(--fd-extra-caution)','var(--fd-extra-alert)'],disk:['var(--fd-extra-alert)','var(--fd-extra-caution)','var(--fd-extra-p2)','var(--fd-extra-disk)'],uptime:['var(--fd-extra-uptime)','var(--fd-extra-p2)','var(--fd-extra-caution)'],deviceActivity:['var(--fd-extra-active)','var(--fd-extra-caution)','var(--fd-extra-p3)'],userActivity:USER_ACTIVITY_COLORS};
   const total=c.rows.reduce((n,r)=>n+r.count,0), max=Math.max(1,...c.rows.map(r=>r.count)), long=c.rows.length>12;
   const shown=long&&!view.all[c.title]?c.rows.slice(0,10):c.rows;
   const color=r=>{
     if(c.id==='systems'||c.id==='osVersions'){
       const platform={windows:'Windows',macos:'macOS',linux:'Linux'}[osBarPlatform(r.label)]||r.label;
+      if(c.id==='osVersions'&&typeof activeFamily==='function'&&activeFamily()!=='default')return ({Windows:'var(--fd-extra-windows)',Linux:'var(--fd-extra-linux)',macOS:'var(--fd-extra-macos)'})[platform]||'var(--fd-extra-p4)';
       const shades=Object.hasOwn(PLATFORMS,platform)?PLATFORMS[platform]:PLATFORMS.Other;
       return shades[1];
     }
     if(c.id==='health')return ({'Storage':'#db2802','Security':'#bf940c','Patching':'#a98000','Connectivity':'#4790c7'})[r.label]||'var(--fd-c5)';
-    return colors[c.rows.indexOf(r)%colors.length];
+    if(c.id==='location')return locationChartColor(r.label);
+    if(!semantic[c.id] && /^(Not reported|Unknown)$/i.test(r.label))return 'var(--fd-extra-p2)';
+    const index=c.rows.indexOf(r);
+    return semantic[c.id]?.[index]||colors[index%colors.length];
   };
   const shades=r=>{
     if(c.id==='systems'||c.id==='osVersions'){
       const platform={windows:'Windows',macos:'macOS',linux:'Linux'}[osBarPlatform(r.label)]||r.label;
+      if(c.id==='osVersions'&&typeof activeFamily==='function'&&activeFamily()!=='default')return activeFamily()==='matrix'?[color(r),color(r)]:['color-mix(in srgb,'+color(r)+' 80%,var(--fd-panel))',color(r)];
       return Object.hasOwn(PLATFORMS,platform)?PLATFORMS[platform]:PLATFORMS.Other;
     }
     if(c.id==='health')return ({Storage:['#9a1e09','#db2802'],Security:['#bf940c','#facd05'],Patching:['#a98000','#facd05'],Connectivity:['#245c8e','#4790c7']})[r.label]||['#505a64','#8a949d'];
-    return ['color-mix(in srgb,'+color(r)+' 66%,#222)',color(r)];
+    return ['color-mix(in srgb,'+color(r)+' 80%,var(--fd-panel))',color(r)];
   };
   const gradient=r=>'linear-gradient(95deg,'+shades(r).join(',')+')';
   const tag=r=>r.unreported?r.label+': No data reported':r.label+': '+plural(r.count,'device');
@@ -1348,18 +1426,41 @@ function chartAlternativeBody(c,design,redraw) {
   const props=r=>clickable(r.count&&!r.unreported?r.filter:'',{'aria-label':tag(r),'data-tip':tag(r)});
   const label=r=>c.id==='systems'||c.id==='osVersions'?platformLabel(r.label):c.id==='health'&&design==='table'?h('span',{class:'fd-design-health-label'},h('i',{style:'background:'+color(r)}),r.label):r.label;
   const more=long?h('div',{class:'fd-pad'},h('button',{on:{click:()=>{view.all[c.title]=!view.all[c.title];redraw();}}},view.all[c.title]?'Show fewer':'Show '+(c.rows.length-10)+' more')):null;
+  const osLegend=r=>h('button',Object.assign(props(r),{class:'fd-leg fd-platform-legend fd-os-version-legend-row'}),platformLabel(r.label),h('b',{},count(r)));
   let content;
   if(!c.rows.length)content=h('div',{class:'fd-pad fd-mut'},'No data reported.');
+  else if(design==='treemap'&&c.id==='osVersions'){
+    const tiles=osTreemapLayout(c.rows),limit=6;
+    const scrollable=c.rows.length>limit;
+    const legend=h('div',{class:'fd-os-treemap-legend'},c.rows.map(osLegend));
+    const list=scrollable?h('div',{class:'fd-os-treemap-scroll',id:'fd-os-versions-list',tabindex:0,role:'region','aria-label':'All '+c.rows.length+' OS versions',on:{scroll:e=>{osVersionsScroll=e.currentTarget.scrollTop;updateMore();}}},legend):legend;
+    const toggle=scrollable?h('button',{type:'button',class:'fd-os-show-more','aria-controls':'fd-os-versions-list',on:{click:()=>{
+      const behavior=matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth';
+      if(atEnd())list.scrollTo({top:0,behavior});
+      else list.scrollBy({top:Math.max(28,Math.floor(list.clientHeight/2)),behavior});
+    }}},'Show more'):null;
+    function atEnd(){return list.scrollTop+list.clientHeight>=list.scrollHeight-1;}
+    function updateMore(){if(toggle)toggle.textContent=atEnd()?'Show fewer':'Show more';}
+    content=h('div',{},total?h('div',{class:'fd-os-treemap',role:'group','aria-label':'OS versions by device share'},tiles.map(({row:r,x,y,w,h:height})=>{
+      const percentage=w>=.09&&height>=.18,roomy=w>=.17&&height>=.22;
+      const style='--tile-x:'+100*x+'%;--tile-y:'+100*y+'%;--tile-w:'+100*w+'%;--tile-h:'+100*height+'%;--tile-color:'+osTreemapColor(r,c.rows,color(r));
+      return h('button',Object.assign(props(r),{class:'fd-os-treemap-tile',style,tabindex:0,'title':tag(r)+' ('+Math.round(100*r.count/total)+'%)'}),percentage?h('b',{},Math.round(100*r.count/total)+'%'):null,roomy?h('small',{},r.label):null);
+    })):h('div',{class:'fd-pad fd-mut'},'No devices yet.'),
+    list,toggle);
+  }
   else if(design==='donut'){
     // Match the original OS ring's diameter, 21.5 stroke and two-unit segment gap.
     const thickness=21.5,radius=57-thickness/2,circumference=2*Math.PI*radius;
     const segments=c.rows.filter(r=>r.count>0),gap=segments.length>1?2:0,defs=[];
+    const dotMask=typeof activeFamily==='function'&&activeFamily()==='matrix'?'fd-alt-mask-'+c.id:null;
+    if(dotMask)defs.push(svg('pattern',{id:dotMask+'-pattern',width:4.8,height:4.8,patternUnits:'userSpaceOnUse'},svg('circle',{cx:2.4,cy:2.4,r:1.7,fill:'white'})),svg('mask',{id:dotMask,maskUnits:'userSpaceOnUse',x:0,y:0,width:118,height:118},svg('rect',{x:0,y:0,width:118,height:118,fill:'url(#'+dotMask+'-pattern)'})));
     let offset=0;
     const arcs=total?segments.map((r,i)=>{
       const length=circumference*r.count/total,visible=Math.min(length,Math.max(1,length-gap)),id='fd-alt-donut-'+c.id+'-'+i;
       const colors=shades(r);
       defs.push(svg('linearGradient',{id,x1:'0%',y1:'0%',x2:'100%',y2:'100%'},svg('stop',{offset:'0%','stop-color':colors[0]}),svg('stop',{offset:'100%','stop-color':colors[1]})));
       const circle=svg('circle',{cx:59,cy:59,r:radius,fill:'none','stroke-width':thickness,stroke:'url(#'+id+')','stroke-dasharray':visible+' '+circumference,'stroke-dashoffset':-offset,transform:'rotate(-90 59 59)','data-tip':tag(r),tabindex:0,role:me.tabs.includes('devices')&&r.filter?'button':'img','aria-label':tag(r)});
+      if(dotMask)circle.setAttribute('mask','url(#'+dotMask+')');
       offset+=length;
       const click=props(r).on?.click;
       if(click){circle.addEventListener('click',click);circle.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();click();}});}
@@ -1378,27 +1479,95 @@ function chartAlternativeBody(c,design,redraw) {
   } else {
     content=h('div',{class:'fd-design-list'},h('div',{class:'fd-design-table-head fd-mut'},'Category',h('span',{},'Devices')),shown.map(r=>h('button',Object.assign(props(r),{class:'fd-design-table-row'}),h('span',{},label(r)),h('b',{},count(r)))));
   }
-  return h('div',{class:'fd-design-body','data-chart-design':design},content,more,c.note?h('div',{class:'fd-pad fd-mut'},c.note):null);
+  return h('div',{class:'fd-design-body','data-chart-design':design},content,design==='treemap'&&c.id==='osVersions'?null:more,c.note?h('div',{class:'fd-pad fd-mut'},c.note):null);
+}
+function optionalChartDefaults(id){
+  return ({userActivity:['timeline','large'],deviceActivity:['line','small'],groups:['line','medium'],osVersions:['treemap','medium'],patch:['donut','medium'],disk:['columns','small'],uptime:['columns','small'],makers:['line','small'],models:['line','medium'],location:['split','small']})[id]||['donut','medium'];
+}
+function optionalChartLayout(sizes,width){
+  const widths=width>=1240?{small:3,medium:6,large:9}:width>=900?{small:4,medium:6,large:8}:width>=620?{small:6,medium:6,large:12}:{small:12,medium:12,large:12};
+  const spans=sizes.map(size=>widths[size]||widths.medium);
+  if(spans.length<2)return spans;
+  let row=[],used=0;
+  function fill(){
+    const left=row.length===1&&spans.length<5?0:12-used;
+    let remaining=left;
+    row.forEach((index,i)=>{const extra=i===row.length-1?remaining:Math.floor(left*spans[index]/used);spans[index]+=extra;remaining-=extra;});
+    row=[];used=0;
+  }
+  spans.forEach((span,index)=>{if(used+span>12)fill();row.push(index);used+=span;});
+  if(row.length)fill();
+  return spans;
+}
+let optionalGridObserver=null,observedOptionalGrids=[],observedOptionalWidths=new Map(),osVersionsScroll=0,osVersionsList=null;
+function layoutOptionalCharts(){
+  const grids=[...document.querySelectorAll('.fd-extra-charts')];
+  if(grids.length!==observedOptionalGrids.length||grids.some((grid,i)=>grid!==observedOptionalGrids[i])){
+    optionalGridObserver?.disconnect();observedOptionalGrids=grids;observedOptionalWidths=new Map();
+    if(grids.length&&typeof ResizeObserver==='function'){
+      optionalGridObserver=new ResizeObserver(()=>{if(grids.some(grid=>grid.clientWidth!==observedOptionalWidths.get(grid)))drawLine();});
+      grids.forEach(grid=>optionalGridObserver.observe(grid));
+    }
+  }
+  for(const grid of grids){
+    if(!grid.clientWidth)continue;
+    const width=grid.clientWidth;observedOptionalWidths.set(grid,width);
+    const cards=[...grid.children].filter(card=>card.hasAttribute('data-overview-size')),spans=optionalChartLayout(cards.map(card=>card.dataset.overviewSize),width);
+    cards.forEach((card,i)=>card.style.setProperty('--fd-chart-span',spans[i]));
+    const list=grid.querySelector('.fd-os-treemap-scroll');
+    if(list){
+      const rows=list.querySelectorAll('.fd-os-version-legend-row');
+      if(rows.length>6){
+        // Measure the first six rows at the current card width, so wrapped
+        // version names fit in both desktop and mobile without resizing the card.
+        const top=rows[0].getBoundingClientRect().top;
+        const bottom=Math.max(...[...rows].slice(0,6).map(row=>row.getBoundingClientRect().bottom));
+        list.style.maxHeight=Math.ceil(bottom-top)+'px';
+        if(list!==osVersionsList){osVersionsList=list;list.scrollTop=osVersionsScroll;}
+        const more=list.parentElement.querySelector('.fd-os-show-more');
+        if(more)more.textContent=list.scrollTop+list.clientHeight>=list.scrollHeight-1?'Show fewer':'Show more';
+      }
+    }
+  }
 }
 function chartWithDesign(card,d,c,redraw,empty=false){
-  const optional=!['health','timeline','systems','location'].includes(c.id);
-  const design=optional?(d.chartDesigns?.[c.id]||'default'):'default',header=card.firstElementChild;
-  if(optional)card.setAttribute('data-overview-size',d.chartSizes?.[c.id]||'medium');
+  const optional=!['health','timeline','systems'].includes(c.id),pref=d.chartDesigns?.[c.id];
+  const defaults=optionalChartDefaults(c.id),design=optional?(pref&&pref!=='default'&&!(c.id==='osVersions'&&pref==='donut')?pref:defaults[0]):'default',header=card.firstElementChild;
+  if(optional){const size=d.chartSizes?.[c.id];card.setAttribute('data-overview-size',size&&size!=='auto'?size:defaults[1]);}
   card.setAttribute('data-overview-chart',c.id);
   card.setAttribute('data-overview-design',design);
-  if(design!=='default'&&!empty)card.replaceChildren(header,chartAlternativeBody(c,design,redraw));
+  if(!['default','timeline','split'].includes(design)&&!empty)card.replaceChildren(header,chartAlternativeBody(c,design,redraw));
   return card;
 }
+function renderOptionalOverview(d,featured=false){
+  const entries=d.extraCharts||[];
+  const pair=!!me.priorityCard&&entries.some(c=>c.id==='userActivity')&&entries.some(c=>c.id==='location');
+  if(featured&&!pair)return '';
+  const cards=entries.filter(c=>featured?['userActivity','location'].includes(c.id):!pair||!['userActivity','location'].includes(c.id)).map(c=>c.id==='location'?locationOverviewCard(d):overviewOptionalChart(c,d));
+  return cards.length?h('div',{class:'fd-grid fd-extra-charts'+(featured?' fd-featured-charts':''),'aria-label':featured?'Featured Overview charts':'Additional Overview charts'},cards):'';
+}
+function locationChartColor(label){return label==='Trusted'?'var(--fd-extra-p0)':label==='Remote'?'var(--fd-extra-p1)':'var(--fd-extra-p2)';}
+function locationOverviewCard(d){
+    const rows=d.places||[],total=rows.reduce((n,r)=>n+r.count,0);
+    const paint=r=>locationChartColor(r.label);
+    const props=r=>clickable(r.count?r.filter:'',{'aria-label':r.label+': '+plural(r.count,'device'),'data-tip':r.label+': '+plural(r.count,'device'),'class':'fd-design-legend-row'});
+    const body=d.places?h('div',{class:'fd-location-split'},
+      h('div',{class:'fd-location-track',role:'group','aria-label':'Trusted and remote devices'},rows.filter(r=>r.count).map(r=>h('button',Object.assign(props(r),{class:'fd-location-piece',style:'flex:'+r.count+';--fd-location-paint:'+paint(r)})))),
+      h('div',{class:'fd-location-legend'},rows.map(r=>h('button',props(r),h('i',{style:'background:'+paint(r)}),h('span',{},r.label),h('b',{},r.count+' · '+(total?Math.round(r.count/total*100):0)+'%'))))):
+      h('div',{class:'fd-pad'},h('p',{},'Add company subnets to identify trusted and remote devices.'),me.admin?h('button',{on:{click:()=>open('settings')}},'Add trusted networks'):h('p',{class:'fd-mut'},'An administrator can add them in Settings.'));
+    const card=h('section',{class:'fd-card w4 fd-location'},h('div',{class:'fd-h'},'Location',me.admin&&d.places?h('button',{on:{click:()=>open('settings')}},'Trusted networks'):null),body);
+    return chartWithDesign(card,d,{id:'location',title:'Location',rows},()=>DRAW.overview(d),!d.places);
+}
 let userActivityHistoryData=null;
-const USER_ACTIVITY_COLORS=['var(--fd-good)','var(--fd-warning)','var(--fd-c2)','var(--fd-c5)','var(--fd-blue)'];
+const USER_ACTIVITY_COLORS=['var(--fd-extra-active)','var(--fd-extra-caution)','var(--fd-extra-p3)','var(--fd-extra-p2)','var(--fd-extra-signed)'];
 function userActivityTimelineCard(c,d){
-  const history=c.history||{end:Date.now(),since:null,interval:1800000,states:['Active','Idle','Locked','No user signed in','Signed in'],points:[]};
+  const history=c.history||{end:Date.now(),since:null,interval:300000,states:['Active','Idle','Locked','No user signed in','Signed in'],points:[]};
   userActivityHistoryData=history;
-  const legend=h('div',{class:'fd-activity-legend'},history.states.map((label,i)=>h('span',{},h('i',{style:'background:'+USER_ACTIVITY_COLORS[i]}),label)));
+  const legend=h('div',{class:'fd-activity-legend'},history.states.map((label,i)=>h('span',{},h('i',{style:'background:'+USER_ACTIVITY_COLORS[i]}),label,history.points.length?h('b',{},history.points.at(-1).counts[i]):null)));
   const card=h('section',{class:'fd-card w4 fd-user-activity-history','data-chart-id':c.id},
     h('div',{class:'fd-h'},'User activity, last 24 hours',history.since?h('small',{class:'fd-mut',style:'font-weight:400'},'Since '+when(history.since)):null),
     h('div',{class:'fd-line'},svg('svg',{id:'fdUserActivityLine',role:'img','aria-label':'User activity over the last 24 hours'})),
-    legend,h('div',{class:'fd-pad fd-mut'},c.note||'Online devices only.'));
+    legend,history.points.length===1?h('div',{class:'fd-pad fd-mut'},'First observation recorded. Samples every '+(history.interval/60000)+' minutes.'):null,h('div',{class:'fd-pad fd-mut'},c.note||'Online devices only.'));
   return chartWithDesign(card,d,c,()=>DRAW.overview(d));
 }
 function drawUserActivityHistory(){
@@ -1411,7 +1580,7 @@ function drawUserActivityHistory(){
   for(let v=0;v<=top;v+=step){const g=svg('line',{x1:left,x2:w-8,y1:y(v),y2:y(v)});g.style.stroke='var(--fd-line)';parts.push(g,svg('text',{x:0,y:y(v)+4},String(v)));}
   const ticks=w<420?[0,2,4]:[0,1,2,3,4];
   for(const i of ticks)parts.push(svg('text',{x:x(start+i*21600000),y:H-6,'text-anchor':i===0?'start':i===4?'end':'middle'},new Date(start+i*21600000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})));
-  if(points.length<2)parts.push(svg('text',{x:(left+w)/2,y:H/2-12,'text-anchor':'middle'},'Collecting activity data…'));
+  if(!points.length)parts.push(svg('text',{x:(left+w)/2,y:H/2-12,'text-anchor':'middle'},'No activity samples yet.'));
   else {
     let showed=false;
     history.states.forEach((state,i)=>{
@@ -1439,7 +1608,6 @@ function healthChart(d){
 const DRAW = {
   overview(d) {
     const compact = me.overviewLayout !== 'detailed';
-    const extrasAbove = me.priorityCard && d.extraCharts?.length && d.overviewCardPlacement === 'above';
     const priorityCard = () => h('section', { class:'fd-card w4 fd-priority-table-card' },
       h('div', { class:'fd-h' }, 'Priority issues', me.tabs.includes('devices') ? h('button', clickable('severity:any', { class:'fd-priority-all' }), 'All devices →') : ''),
       d.priorityRows.length ? h('div', { class:'fd-scroll' }, h('table', { 'aria-label':'Priority issues' },
@@ -1454,20 +1622,18 @@ const DRAW = {
     }), h('i', { 'aria-hidden': 'true' }), h('span', {}, h('b', {}, count), h('small',{},label)));
     line = {...d.timeline,design:'default'};
     const young = d.timeline.points.some((p) => p.n === null);
-    if(compact&&activeFamily()!=='default'){referenceOverview(d,priorityCard,extrasAbove,young);return;}
+    if(compact&&activeFamily()!=='default'){referenceOverview(d,priorityCard,young);return;}
     app.replaceChildren(
       d.total ? '' : h('div', { class: 'fd-msg' }, 'No devices found. Install an agent from My Devices to get started.'),
       h('div', { class: 'fd-top' }, number('Total devices', d.total, 'all:'), number('Online', d.online, 'on:Online'), number('Offline', d.offline, 'on:Offline'), number('Needs attention', d.attention, 'severity:any')),
-      h('div', { class: 'fd-grid fd-over' + (compact ? ' fd-compact' : '') + (me.priorityCard ? ' fd-priorities' : '') + (me.locationCard ? ' fd-has-location' : '') },
+      h('div', { class: 'fd-grid fd-over' + (compact ? ' fd-compact' : '') + (me.priorityCard ? ' fd-priorities' : '') },
         compact ? chartWithDesign(health(),d,healthChart(d),()=>DRAW.overview(d)) : d.groups.map((g) => h('section', { class: 'fd-card' }, h('div', { class: 'fd-h' }, g.name), g.checks.map((c) =>
           h('button', clickable(c.count ? `check:${c.id}` : '', { class: 'fd-check', 'data-tip': c.applies ? `Reported by ${c.applies} of ${plural(d.total, 'device')}` : 'Not reported by any device' }),
             h('span', { class: c.count ? `fd-${c.severity}` : c.applies ? 'fd-good' : 'fd-mut' }, c.count ? ICON[c.severity] : c.applies ? '\u2713' : '\u2013'), c.label, c.applies ? h('b', { class: `fd-${c.count ? c.severity : 'good'}` }, c.count) : h('span', { class: 'fd-mut' }, 'Not reported'))))),
         h('section', { class: 'fd-card w4','data-overview-chart':'timeline','data-overview-design':'default' }, h('div', { class: 'fd-h' }, 'Connected agents, last 24 hours', young ? h('span', { class: 'fd-mut', style: 'font-weight:400' }, 'Since ' + when(d.timeline.since)) : null), h('div', { class: 'fd-line' }, svg('svg', { id: 'fdLine', role: 'img', 'aria-label': 'Devices online during the last 24 hours' }))),
         chartWithDesign(ring('Operating systems', d.systems, d.systems.length ? d.systems[0].label : '', ['c5'], null, true),d,{id:'systems',title:'Operating systems',rows:d.systems},()=>DRAW.overview(d)),
-        me.locationCard ? chartWithDesign(d.places ? ring('Location', d.places, 'trusted', ['blue', 'c2', 'c5'], me.admin ? h('button', { on: { click: () => open('settings') } }, 'Trusted networks') : null) : h('section', { class: 'fd-card w4 fd-location' }, h('div', { class: 'fd-h' }, 'Location'), h('div', { class: 'fd-pad' }, h('p', {}, 'Add your company subnets to see which devices are on a trusted network and which are remote.'), me.admin ? h('button', { on: { click: () => open('settings') } }, 'Add trusted networks') : h('p', { class: 'fd-mut' }, 'A full administrator can add them in Settings.'))),d,{id:'location',title:'Location',rows:d.places||[]},()=>DRAW.overview(d),!d.places) : '',
-        me.priorityCard && !extrasAbove ? priorityCard() : ''),
-      d.extraCharts?.length ? h('div', { class: 'fd-grid fd-extra-charts', 'aria-label':'Additional Overview charts' }, d.extraCharts.map(c=>overviewOptionalChart(c,d))) : '',
-      extrasAbove ? h('div',{class:'fd-grid fd-extra-priority'},priorityCard()) : '');
+        renderOptionalOverview(d,true),me.priorityCard ? priorityCard() : ''),
+      renderOptionalOverview(d));
     drawLine();
   },
   statistics(d) {
@@ -1595,9 +1761,10 @@ async function exportCsv(event) {
 // ---- settings --------------------------------------------------------------------------------
 function drawSettings(d) {
   const status = (id) => h('span', { id, role: 'status' });
-  const mine = h('section', { class: 'fd-card', style: 'display:block' }, h('div', { class: 'fd-h' }, 'My start page'), h('div', { class: 'fd-pad' }, h('p', {}, 'The page that opens when you sign in to MeshCentral.'),
-    h('select', { 'aria-label': 'My start page', on: { change: async (e) => { try { me = Object.assign(me, await request('saveStartPage', { startPage: e.target.value })); $('fdMine').textContent = ' Saved'; } catch (error) { $('fdMine').textContent = ` ${error.message}`; } } } },
-      [['default', 'Use server default'], ['dashboard', 'Dashboard'], ['devices', 'My Devices']].map(([v, l]) => h('option', { value: v, selected: v === d.startPage }, l))), status('fdMine')));
+  let selectedStart = d.startPage === 'dashboard' || d.startPage === 'devices' ? d.startPage : d.effectiveStartPage === 'dashboard' ? 'dashboard' : 'devices';
+  const mine = h('section', { class: 'fd-card', style: 'display:block' }, h('div', { class: 'fd-h' }, 'My start page'), h('div', { class: 'fd-pad' }, h('p', {}, 'The page that opens when you sign in or click the server title.'),
+    h('select', { 'aria-label': 'My start page', on: { change: async (e) => { const input = e.target; input.disabled = true; try { me = Object.assign(me, await request('saveStartPage', { startPage: input.value })); selectedStart = input.value; $('fdMine').textContent = ' Saved'; } catch (error) { input.value = selectedStart; $('fdMine').textContent = ` ${error.message}`; } finally { input.disabled = false; } } } },
+      [['dashboard', 'Dashboard'], ['devices', 'My Devices']].map(([v, l]) => h('option', { value: v, selected: v === selectedStart }, l))), status('fdMine')));
   const appearanceStatus = status('fdAppearanceStatus');
   let draft = { ...defaults, ...d.appearance };
   let serverDefaults=structuredClone(d.appearanceDefaults || defaultProfiles);
@@ -1872,18 +2039,12 @@ function drawSettings(d) {
     mine.append(h('div', { class: 'fd-pad' }, h('label', { class: 'fd-host-theme' }, priorityToggle, 'Show Priority Issues'), h('p', { class: 'fd-mut' }, 'Displays up to five affected devices, most severe first.'), priorityStatus));
   }
   if (me.tabs.includes('overview')) {
-    let savedLocation = d.locationCard === true;
-    const locationStatus = status('fdLocationStatus');
-    const locationToggle = h('input', { type:'checkbox', role:'switch', checked:savedLocation, on:{change:async(event)=>{const control=event.currentTarget; control.disabled=true; try {const result=await request('saveLocationCard',{enabled:control.checked}); savedLocation=me.locationCard=result.locationCard; locationStatus.textContent='Saved';} catch(error){control.checked=savedLocation;locationStatus.textContent=error.message;} finally{control.disabled=false;} }}});
-    mine.append(h('div',{class:'fd-pad'},h('label',{class:'fd-host-theme'},locationToggle,'Show Location'),h('p',{class:'fd-mut'},'Adds the trusted and remote network chart.'),locationStatus));
-  }
-  if (me.tabs.includes('overview') && me.tabs.includes('statistics')) {
-    const charts = [['userActivity','User activity'],['deviceActivity','Device activity'],['groups','Device groups'],['osVersions','OS versions'],['patch','Windows patch level'],['disk','System drive free space'],['uptime','Uptime'],['makers','Manufacturers'],['models','Models']];
-    let selected = [...(d.overviewCards || [])];
+    const charts = [...(me.tabs.includes('statistics')?[['userActivity','User activity'],['deviceActivity','Device activity'],['groups','Device groups'],['osVersions','OS versions'],['patch','Windows patch level'],['disk','System drive free space'],['uptime','Uptime'],['makers','Manufacturers'],['models','Models']]:[]),['location','Location']];
+    const visibleIds = new Set(charts.map(([id])=>id));
+    let selected = [...(d.overviewCards || [])].filter(id=>visibleIds.has(id));
     const pendingDesigns=new Map(),pendingSizes=new Map();
     const draft={chartDesigns:{...(d.chartDesigns||{})},chartSizes:{...(d.chartSizes||{})}};
     const message = status('fdExtraCardsStatus'), picker=h('div',{class:'fd-card-picker'});
-    const placement=h('select',{'aria-label':'Additional card placement'},h('option',{value:'below',selected:d.overviewCardPlacement!=='above'},'Below Priority Issues'),h('option',{value:'above',selected:d.overviewCardPlacement==='above'},'Above Priority Issues'));
     const entries=charts.map(([id,label])=>{
       const input=h('input',{type:'checkbox',role:'switch',checked:selected.includes(id),'aria-label':label,on:{change:()=>{
         if(input.checked&&selected.includes(id)){message.textContent='Already added: '+label;render();return;}
@@ -1892,21 +2053,20 @@ function drawSettings(d) {
         // Keep every toggle in place. The reading order follows the visible rows.
         selected=pickerOrder.filter(key=>chosen.has(key));message.textContent='';render();
       }}});
-      const move=(delta,button)=>{const at=selected.indexOf(id),to=at+delta;if(at<0||to<0||to>=selected.length)return;
-        const a=pickerOrder.indexOf(id),b=pickerOrder.indexOf(selected[to]);
-        [pickerOrder[a],pickerOrder[b]]=[pickerOrder[b],pickerOrder[a]];
-        [selected[at],selected[to]]=[selected[to],selected[at]];
-        render(true);button.focus({preventScroll:true});};
-      const up=h('button',{'aria-label':'Move '+label+' up',title:'Move up',on:{click:()=>move(-1,up)}},'↑');
-      const down=h('button',{'aria-label':'Move '+label+' down',title:'Move down',on:{click:()=>move(1,down)}},'↓');
-      const controls=h('div',{class:'fd-card-order'},up,down);
+      const up=h('button',{'aria-label':'Move '+label+' to top',title:'Move to top',on:{click:()=>{
+        const at=selected.indexOf(id);if(at<=0)return;
+        selected.splice(at,1);selected.unshift(id);
+        pickerOrder.splice(pickerOrder.indexOf(id),1);pickerOrder.unshift(id);
+        render(true);up.focus({preventScroll:true});
+      }}},'↑');
+      const controls=h('div',{class:'fd-card-order'},up);
       const notice=h('span',{class:'fd-mut',hidden:!selected.includes(id)},'Already added');
       const design=chartDesignSelect(draft,id,label,(key,value)=>pendingDesigns.set(key,value),message);
       const size=h('select',{class:'fd-chart-size','aria-label':label+' chart size',title:'Choose chart size','data-size-id':id,on:{change:()=>{
         pendingSizes.set(id,size.value);draft.chartSizes[id]=size.value;message.textContent='Select Save dashboard cards to apply.';
-      }}},['small','medium','large'].map(value=>h('option',{value,selected:(draft.chartSizes[id]||'medium')===value},value[0].toUpperCase()+value.slice(1))));
+      }}},['auto','small','medium','large'].map(value=>h('option',{value,selected:(draft.chartSizes[id]||'auto')===value},value[0].toUpperCase()+value.slice(1))));
       const row=h('div',{class:'fd-card-picker-row'},h('label',{class:'fd-host-theme'},input,label),notice,design,size,controls);
-      return {id,input,up,down,controls,row,notice,design,size};
+      return {id,input,up,controls,row,notice,design,size};
     });
     const builtIn=['Total devices','Online','Offline','Needs attention','Device health','Connected agents','Operating systems'].map(label=>
       h('div',{class:'fd-card-picker-row'},h('label',{class:'fd-host-theme'},h('input',{type:'checkbox',role:'switch',checked:true,disabled:true,'aria-label':label}),label),h('span',{class:'fd-mut'},'Already added')));
@@ -1915,21 +2075,21 @@ function drawSettings(d) {
     function render(reorder=false){
       for(const e of entries){
         const at=selected.indexOf(e.id);e.input.checked=at>=0;e.controls.hidden=at<0;e.notice.hidden=at<0;e.design.hidden=at<0;e.size.hidden=at<0;
-        e.up.disabled=at<=0;e.down.disabled=at<0||at===selected.length-1;
+        e.up.disabled=at<=0;
       }
       // Only an explicit arrow press changes row order; toggles/save update in place.
       if(reorder)picker.replaceChildren(...builtIn,...pickerOrder.map(id=>byId.get(id).row));
     }
     const save = h('button',{on:{click:async()=>{
-      save.disabled=true;placement.disabled=true; entries.forEach(e=>{e.input.disabled=e.up.disabled=e.down.disabled=e.design.disabled=e.size.disabled=true;});
-      try { const result=await request('saveOverviewCards',{cards:selected,placement:placement.value,designs:Object.fromEntries([...pendingDesigns].filter(([id])=>selected.includes(id))),sizes:Object.fromEntries([...pendingSizes].filter(([id])=>selected.includes(id)))}); selected=[...result.overviewCards];me.overviewCards=selected;me.overviewCardPlacement=result.overviewCardPlacement;for(const id of selected){pendingDesigns.delete(id);pendingSizes.delete(id);}message.textContent='Saved'; }
+      save.disabled=true;entries.forEach(e=>{e.input.disabled=e.up.disabled=e.design.disabled=e.size.disabled=true;});
+      try { const result=await request('saveOverviewCards',{cards:selected,designs:Object.fromEntries([...pendingDesigns].filter(([id])=>selected.includes(id))),sizes:Object.fromEntries([...pendingSizes].filter(([id])=>selected.includes(id)))}); me.overviewCards=[...result.overviewCards];selected=me.overviewCards.filter(id=>visibleIds.has(id));me.locationCard=me.overviewCards.includes('location');me.overviewCardPlacement=result.overviewCardPlacement;for(const id of selected){pendingDesigns.delete(id);pendingSizes.delete(id);}message.textContent='Saved'; }
       catch (error) { message.textContent=error.message; }
-      finally { save.disabled=false;placement.disabled=false;entries.forEach(e=>{e.input.disabled=e.design.disabled=e.size.disabled=false;});render(); }
+      finally { save.disabled=false;entries.forEach(e=>{e.input.disabled=e.design.disabled=e.size.disabled=false;});render(); }
     }}},'Save dashboard cards');
     render(true);
     mine.append(h('div',{class:'fd-h'},'Additional dashboard cards'),h('div',{class:'fd-pad'},
-      h('p',{class:'fd-mut'},'Enable optional charts, choose their design and size, then move selected cards up or down to change their reading order.'),
-      h('label',{class:'fd-host-theme'},'Placement',placement),picker,
+      h('p',{class:'fd-mut'},'Enable optional charts, choose their design and size, or use Auto for the recommended size. Move a card to the top to reorder the additional charts.'),
+      picker,
       h('div',{class:'fd-theme-actions'},save,message)));
   }
   // Split personal settings into stacked, full-width section cards while preserving all controls.
@@ -1948,7 +2108,7 @@ function drawSettings(d) {
   const field = (key, unit) => h('label', { class: 'fd-set' }, d.limits[key][0], h('input', { id: `fdSet-${key}`, type: 'number', min: d.limits[key][1], max: d.limits[key][2], value: s[key] }), h('span', { class: 'fd-mut' }, unit));
   const total = d.count.office + d.count.outside + d.count.unknown;
   const save = async () => {
-    const out = { startPage: $('fdStart').value, networks: [...nets.children].map((l) => ({ name: l.children[0].value.trim(), range: l.children[1].value.trim(), office: l.children[2].value === '1' })).filter((n) => n.name || n.range) };
+    const out = { startPage: s.startPage, networks: [...nets.children].map((l) => ({ name: l.children[0].value.trim(), range: l.children[1].value.trim(), office: l.children[2].value === '1' })).filter((n) => n.name || n.range) };
     for (const key of Object.keys(d.limits)) out[key] = Number($(`fdSet-${key}`).value);
     try { const saved = await request('saveSettings', { settings: out }); me.refresh = saved.settings.refresh; drawSettings(saved); $('fdSaved').textContent = 'Saved'; } catch (error) { $('fdSaved').textContent = `Not saved: ${error.message}`; }
   };
@@ -1960,7 +2120,6 @@ function drawSettings(d) {
       h('div', { class: 'fd-net fd-mut' }, h('span', {}, 'Name'), h('span', {}, 'Subnet (CIDR)'), h('span', {}, 'Location'), h('span')), nets,
       h('div', { class: 'fd-pad' }, h('button', { on: { click: () => add({ name: '', range: '', office: true }).children[0].focus() } }, 'Add network')),
       h('div', { class: 'fd-h' }, 'Issue thresholds'), h('div', { class: 'fd-bars' }, field('diskCritical', '% free'), field('diskSerious', '% free'), field('goneDays', 'days'), field('bootDays', 'days'), field('drops', 'per 24 h'), field('refresh', 'seconds')),
-      h('div', { class: 'fd-h' }, 'Default start page'), h('div', { class: 'fd-pad' }, h('p', {}, 'Applies to users who have not chosen their own start page.'), h('select', { id: 'fdStart', 'aria-label': 'Default start page' }, h('option', { value: 'devices', selected: s.startPage === 'devices' }, 'My Devices'), h('option', { value: 'dashboard', selected: s.startPage === 'dashboard' }, 'Dashboard'))),
       h('div', { class: 'fd-save' }, h('button', { on: { click: save } }, 'Save'), status('fdSaved')))));
   preview();
 }

@@ -2,7 +2,7 @@
 
 A modern fleet-health dashboard **and** a cohesive interface for [MeshCentral](https://meshcentral.com/). See what needs attention, explore device statistics, and personalize the native console without replacing MeshCentral or deploying another agent.
 
-**v1.0.0** · MeshCentral 1.3.2+ · [Apache 2.0](LICENSE) · [Changelog](CHANGELOG.md)
+**v1.1.0** · MeshCentral 1.3.2+ · [Apache 2.0](LICENSE) · [Changelog](CHANGELOG.md)
 
 ![Core dark overview](docs/screenshots/newlook-default-dark.png)
 
@@ -18,7 +18,7 @@ A modern fleet-health dashboard **and** a cohesive interface for [MeshCentral](h
 
 4. Install, then reload. The new dashboard appears in the main navigation. The first administrator selects the initial look; regular users may choose their own or use the server default.
 
-> This is the first release of the new repository. An older experimental MeshCentral New Look installation numbered above 1.0.0 will not auto-update to it; back up preferences and install the new release manually if necessary.
+> Upgrading from v1.0.0 preserves saved preferences. Back up your server before upgrading and restart MeshCentral after plugin changes. Older experimental installations numbered above v1.1.0 may require a manual migration.
 
 > New Look is an independent plugin with ID `meshcentralnewlook`. Disable the original Maxdorx Dashboard (`meshcentraldashboard`) and MeshCentral Modern Dashboard (`meshcentralmoderndashboard`) before enabling it. Do not use an older plugin's update button to migrate. Keep backups and restart MeshCentral after plugin changes.
 
@@ -44,9 +44,9 @@ All screenshots use synthetic test data.
 
 - **Overview:** connected agents, OS distribution, device counts, health indicators and priority issues. Interactive charts open filtered device lists where permissions permit.
 - **All Devices and Statistics:** explore security, patching, storage, connectivity and inventory reports using existing MeshCentral data.
-- **Custom Overview cards:** optional additional charts with per-card chart styles and responsive small/medium/large sizing, simple up/down ordering and placement above or below Priority Issues. Duplicate cards are rejected; default cards remain fixed.
+- **Custom Overview cards:** optional additional charts with per-card chart styles and responsive small/medium/large sizing, Move to top ordering; User Activity and Location pair above Priority Issues only when both are enabled. Duplicate cards are rejected; default cards remain fixed.
 - **Personal appearance:** each account can choose a style, mode and saved Core accent independently. Switch between modes from the profile menu. Reset follows server defaults.
-- **Native console:** consistent primary and secondary navigation in either layout, dialogs, device lists, sticky headings, dropdowns, grouped devices and unobtrusive scroll areas. The desktop side navigation can collapse to an icon rail with hover labels and a remembered per-account browser preference. Server branding is hidden when collapsed, and long names scroll inline and reveal their full text in a mouse tooltip when expanded. The top navigation has no collapse toggle. Default profile photos are replaced by theme-aware initial avatars; custom photos remain intact.
+- **Native console:** consistent primary and secondary navigation in either layout, dialogs, device lists, sticky headings, dropdowns, grouped devices and unobtrusive scroll areas. The desktop side navigation can collapse to an icon rail with hover labels and a remembered per-account browser preference. Server branding is hidden when collapsed, and long names scroll inline and reveal their full text in a mouse tooltip when expanded. The top navigation has no collapse toggle. Default profile photos are replaced by a modern theme-aware avatar; custom photos remain intact.
 - **Server identity and sign-in:** administrator-only display name/logo, login headings and separate light/dark GIF, PNG or JPEG backgrounds. The sign-in mode can be selected before authentication. Native sign-in, recovery and MFA are preserved.
 - **First-run setup:** a dedicated look chooser and theme-aware loading transition. The administrator defines the initial look and users can personalize afterward.
 
@@ -56,7 +56,7 @@ All screenshots use synthetic test data.
 
 ### Collapsible sidebar
 
-![Collapsed sidebar concept with synthetic demo devices](docs/screenshots/newlook-sidebar-collapsed.png)
+![Collapsed sidebar with synthetic demo devices](docs/screenshots/newlook-sidebar-collapsed.png)
 
 ### Native My Devices
 
@@ -72,9 +72,9 @@ All screenshots use synthetic test data.
 
 The host theme applies to supported native MeshCentral pages and compatible same-origin plugin frames while New Look is enabled. Verified on an isolated test instance with Maxdorx Inventory 1.7.0, Endpoint Security 1.3.9 and ScriptTask 2.2.1 across all eight appearances. New Look does not modify third-party plugin source.
 
-![Endpoint Security compatibility in Bento dark, with synthetic demo data](docs/screenshots/newlook-compatibility-security.png)
+![Endpoint Security Matrix device-table scroll regression, with synthetic demo data](docs/screenshots/newlook-compatibility-security.png)
 
-Highly customized or external frames may retain their own styles. The desktop theme targets MeshCentral's Pulse interface; legacy and unsupported mobile components can retain native appearance.
+Highly customized or external frames may retain their own styles. The desktop theme targets MeshCentral's Pulse interface; unsupported mobile components and legacy layouts can retain native appearance.
 
 Disabling/removing the plugin detaches its theme and owned runtime login integration. Native MeshCentral data and explicit existing layout preferences remain intact. Restart after changing plugins. Older dashboards can be enabled again after New Look is disabled.
 
@@ -84,7 +84,7 @@ Full administrators can manage the server appearance, identity and defaults. Use
 
 ## Sign-in integration
 
-On clean single-domain installations with the standard modern login template and no existing web overrides, the plugin enables its owned public assets automatically. Existing custom native web overrides and multi-domain setups are left untouched. The [optional native web assets](optional-native-web/) are available for manual integration after backing up existing customizations. The plugin does not rewrite server authentication handlers or core files.
+On supported single-domain installations with the standard modern login template, New Look enables its own public assets automatically. When an existing custom public override is present, the native theme-pack mechanism serves New Look separately, preserving existing custom scripts and styles. Existing custom templates, explicitly selected theme packs, conflicting asset names and multi-domain setups are left untouched. The [optional native web assets](optional-native-web/) are available for manual integration after backing up existing customizations. New Look does not rewrite authentication handlers or core files.
 
 ## Development
 

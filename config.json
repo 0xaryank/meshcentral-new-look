@@ -1,7 +1,7 @@
 {
   "name": "MeshCentral New Look",
   "shortName": "meshcentralnewlook",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "aryank",
   "description": "Four cohesive light and dark styles for MeshCentral, with fleet health, personal appearance, and native console integration.",
   "hasAdminPanel": true,

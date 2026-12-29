@@ -150,18 +150,24 @@ test('plugin permissions are enforced by the server, per tab, group and device',
 
 test('only a full administrator can read or change server settings', async () => {
     const s = make([windows('w')]), user = { _id: 'user//g', domain: '', siteadmin: 0xFF, links: { 'mesh//a': { rights: ADMIN } } };
-    assert.deepEqual(await ask(s, 'settings', user), { startPage: 'default', appearance: { mode:'dark', family:'default', accent: 'blue', background: 'black', logo: '', name: '' }, appearanceDefaults:{mode:'dark',dark:{background:'black',accent:'blue'},light:{background:'white',accent:'gray'}}, appearanceProfiles:{dark:{background:'black',accent:'blue'},light:{background:'white',accent:'gray'}}, overviewLayout: 'compact', priorityCard: true, locationCard: false, overviewCards: [], overviewCardPlacement: 'below', hostTheme: true, admin: false, chartDesigns: {}, chartSizes: {} });
+    assert.deepEqual(await ask(s, 'settings', user), { startPage: 'default', effectiveStartPage: 'dashboard', appearance: { mode:'dark', family:'default', accent: 'blue', background: 'black', logo: '', name: '' }, appearanceDefaults:{mode:'dark',dark:{background:'black',accent:'blue'},light:{background:'white',accent:'gray'}}, appearanceProfiles:{dark:{background:'black',accent:'blue'},light:{background:'white',accent:'gray'}}, overviewLayout: 'compact', priorityCard: true, locationCard: false, overviewCards: [], overviewCardPlacement: 'below', hostTheme: true, admin: false, chartDesigns: {}, chartSizes: {} });
     await assert.rejects(ask(s, 'saveSettings', user, { settings: (await ask(s, 'settings')).settings }), { userError: true });
     for (const name of ['constructor', '__proto__', 'nope', '']) await assert.rejects(ask(s, name), { userError: true });
 });
 
 test('start page: server default, own choice, and never without access', async () => {
     const s = make([windows('w')]), user = { _id: 'user//g', domain: '', links: { 'mesh//a': { rights: ADMIN } } };
-    assert.equal((await ask(s, 'start', user)).open, false, 'new installs keep My Devices');
+    assert.equal((await ask(s, 'start', user)).open, true, 'new installs default to Dashboard');
+    const serverDefault = (await ask(s, 'settings')).settings; serverDefault.startPage = 'devices'; await ask(s, 'saveSettings', admin, { settings: serverDefault });
+    assert.equal((await ask(s, 'start', user)).open, false, 'stored server choices remain respected');
     const { settings } = await ask(s, 'settings'); settings.startPage = 'dashboard'; await ask(s, 'saveSettings', admin, { settings });
     assert.equal((await ask(s, 'start', user)).open, true);
+    assert.equal((await ask(s, 'settings', user)).effectiveStartPage, 'dashboard', 'inherited server default remains visible');
     await ask(s, 'saveStartPage', user, { startPage: 'devices' });
     assert.equal((await ask(s, 'start', user)).open, false); assert.equal((await ask(s, 'start')).open, true);
+    assert.equal((await ask(s, 'settings', user)).effectiveStartPage, 'devices');
+    await ask(s, 'saveStartPage', user, { startPage: 'default' });
+    assert.equal((await ask(s, 'settings', user)).effectiveStartPage, 'dashboard', 'legacy clients may still inherit');
     await assert.rejects(ask(s, 'saveStartPage', user, { startPage: 'evil' }), { userError: true });
 });
 
@@ -368,7 +374,7 @@ test('only optional charts can be resized and preferences remain per-account',as
     assert.deepEqual((await ask(s,'overview',admin)).chartSizes,{});
     for(const sizes of [{makers:'gigantic'},{systems:'large'},{models:'large'}])await assert.rejects(ask(s,'saveOverviewCards',u,{cards:['makers'],sizes}),{userError:true});
     await ask(s,'saveOverviewCards',u,{cards:['makers','groups'],sizes:{makers:'medium'}});
-    assert.deepEqual((await ask(s,'overview',u)).chartSizes,{groups:'small'});
+    assert.deepEqual((await ask(s,'overview',u)).chartSizes,{makers:'medium',groups:'small'});
     const old=[...s.docs.values()].find(x=>x._id.endsWith('/overview-chart-size/groups'));
     s.docs.set(old._id.replace('/overview-chart-size/groups','/overview-chart-design/systems'),{...old,design:'columns'});
     assert.equal((await ask(s,'overview',u)).chartDesigns.systems,undefined);
@@ -424,4 +430,53 @@ test('severity tags can distinguish an unreported device from one with no report
     const healthy=result.rows.find(r=>r.id==='node//healthy'),unreported=result.rows.find(r=>r.id==='node//unknown');
     assert.deepEqual(healthy.problems,[]);assert.equal(healthy.checksReported,true);
     assert.deepEqual(unreported.problems,[]);assert.equal(unreported.checksReported,false);
+});
+
+test('Location is an optional card in the same saved order, with legacy preference migration',async()=>{
+    const user={...admin,_id:'user//location-picker',siteadmin:0};
+    const s=make([windows('w'),linux('l')]);
+    await ask(s,'saveOverviewCards',user,{cards:['groups']});
+    await ask(s,'saveLocationCard',user,{enabled:true});
+    assert.deepEqual((await ask(s,'settings',user)).overviewCards,['groups','location']);
+    const stats=await ask(s,'statistics',user);
+    await ask(s,'saveOverviewCards',user,{cards:['location','groups'],designs:{location:'columns'},sizes:{location:'large'}});
+    const overview=await ask(s,'overview',user);
+    assert.deepEqual(overview.extraCharts.map(c=>c.id),['location','groups']);
+    assert.equal(overview.chartDesigns.location,'columns');assert.equal(overview.chartSizes.location,'large');
+    assert.equal((await ask(s,'settings',user)).locationCard,true);
+    assert.deepEqual(await ask(s,'statistics',user),stats);
+    await assert.rejects(ask(s,'saveOverviewCards',user,{cards:['location','location']}),{userError:true,message:/Already added/});
+    await assert.rejects(ask(s,'saveOverviewCards',user,{cards:['location'],designs:{location:'list'}}),{userError:true});
+    await ask(s,'saveOverviewCards',user,{cards:['groups']});
+    assert.equal((await ask(s,'start',user)).locationCard,false);
+    assert.deepEqual((await ask(s,'overview',user)).extraCharts.map(c=>c.id),['groups']);
+    await ask(s,'saveLocationCard',user,{enabled:true});
+    assert.deepEqual((await ask(s,'start',user)).overviewCards,['groups','location']);
+    await ask(s,'saveLocationCard',user,{enabled:false});
+    assert.deepEqual((await ask(s,'settings',user)).overviewCards,['groups']);
+    assert.equal((await ask(s,'start',admin)).locationCard,false);
+});
+test('Overview-only accounts can use Location but cannot add Statistics-only cards',async()=>{
+    const user={...admin,_id:'user//location-overview-only',siteadmin:0};
+    const s=make([windows('w')],{permission:(u,key)=>key==='view_overview'});
+    await ask(s,'saveOverviewCards',user,{cards:['location'],designs:{location:'line'},sizes:{location:'small'}});
+    assert.deepEqual((await ask(s,'overview',user)).extraCharts.map(c=>c.id),['location']);
+    assert.equal((await ask(s,'settings',user)).chartDesigns.location,'line');
+    await assert.rejects(ask(s,'saveOverviewCards',user,{cards:['location','groups']}),{userError:true});
+    await ask(s,'saveOverviewCards',user,{cards:[]});
+    assert.equal((await ask(s,'settings',user)).locationCard,false);
+});
+
+test('OS versions donut is removed, legacy donut preferences fall back to Treemap',async()=>{
+  const s=make([windows('w')]),user={...admin,_id:'user//os-versions-no-donut',siteadmin:0};
+  await ask(s,'saveOverviewCards',user,{cards:['osVersions','patch']});
+  await ask(s,'saveOverviewChartDesign',user,{id:'osVersions',design:'columns'});
+  const doc=[...s.docs.values()].find(d=>d._id.endsWith('/overview-chart-design/osVersions'));
+  doc.design='donut';
+  assert.equal((await ask(s,'settings',user)).chartDesigns.osVersions,undefined);
+  assert.equal((await ask(s,'overview',user)).chartDesigns.osVersions,undefined);
+  await assert.rejects(ask(s,'saveOverviewChartDesign',user,{id:'osVersions',design:'donut'}),{userError:true});
+  await assert.rejects(ask(s,'saveOverviewCards',user,{cards:['osVersions'],designs:{osVersions:'donut'}}),{userError:true});
+  await ask(s,'saveOverviewChartDesign',user,{id:'patch',design:'donut'});
+  assert.equal((await ask(s,'settings',user)).chartDesigns.patch,'donut');
 });

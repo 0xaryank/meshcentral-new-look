@@ -34,7 +34,7 @@ const html=fs.readFileSync(path.join(__dirname,'../views/meshcentralnewlook.hand
  }
  for(const id of ['makers','deviceActivity','groups','location','health','timeline','systems'])assert.equal(await select(id).isVisible(),false);
  const size=id=>page.locator('[data-size-id="'+id+'"]');
- assert.equal(await size('userActivity').inputValue(),'medium');assert.equal(await size('makers').isVisible(),false);
+ assert.equal(await size('userActivity').inputValue(),'auto');assert.equal(await size('makers').isVisible(),false);
  const toggle=page.getByRole('switch',{name:'Manufacturers',exact:true});
  await toggle.scrollIntoViewIfNeeded();await toggle.focus();const before=await toggle.boundingBox();
  await page.keyboard.press('Space');await select('makers').waitFor();
@@ -47,7 +47,7 @@ const html=fs.readFileSync(path.join(__dirname,'../views/meshcentralnewlook.hand
  assert.deepEqual((await ask('settings')).overviewCards,['userActivity']);
  await page.getByRole('button',{name:'Save dashboard cards',exact:true}).click();await page.locator('#fdExtraCardsStatus').filter({hasText:/^Saved$/}).waitFor();
  if(captureDir)await page.locator('.fd-card-picker').screenshot({path:path.join(captureDir,'settings-choices.png')});
- assert.equal(await page.getByRole('switch',{name:'Show Location',exact:true}).isVisible(),true);
+ assert.equal(await page.locator('.fd-card-picker').getByRole('switch',{name:'Location',exact:true}).isVisible(),true);
  const expected={userActivity:'donut',makers:'columns',deviceActivity:'line'};
  assert.deepEqual((await ask('settings')).chartDesigns,expected);
  assert.deepEqual((await ask('settings')).chartSizes,{makers:'large',deviceActivity:'small'});
@@ -79,7 +79,7 @@ const html=fs.readFileSync(path.join(__dirname,'../views/meshcentralnewlook.hand
  assert.equal(await page.locator('.fd-chart-design').count(),0);
  await pageTab('Settings');await select('makers').waitFor();await select('makers').selectOption('default');await size('makers').selectOption('medium');
  await page.getByRole('button',{name:'Save dashboard cards',exact:true}).click();await page.locator('#fdExtraCardsStatus').filter({hasText:/^Saved$/}).waitFor();
- await pageTab('Overview');await page.locator('[data-overview-chart="makers"][data-overview-design="default"] .fd-bar').first().waitFor();
+ await pageTab('Overview');await page.locator('[data-overview-chart="makers"][data-overview-design="line"] .fd-health-track').first().waitFor();
  assert.deepEqual(errors,[]);
  console.log('Actual plugin view + service: Settings-only controls, enable/choose/save, no toggle jump, persistence, thick donut/gradient Line, 8 appearances, drilldown and unchanged Statistics verified.');
  }finally{await browser.close();}

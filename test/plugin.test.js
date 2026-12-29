@@ -138,7 +138,8 @@ test('new standalone ID, filenames, manifest and permission namespace are consis
     assert.equal(PLUGIN, 'meshcentralnewlook');
     assert.equal(config.shortName, PLUGIN);
     assert.equal(config.name, 'MeshCentral New Look');
-    assert.equal(config.version, '1.0.0');
+    assert.equal(config.version, require('../package.json').version);
+    assert.match(config.version, /^\d+\.\d+\.\d+$/);
     assert.equal(config.downloadUrl.endsWith('/MeshCentral-New-Look.zip'), true);
     assert.equal(typeof require('../meshcentralnewlook')[PLUGIN], 'function');
     assert.ok(fs.existsSync(path.join(root, 'views', PLUGIN + '.handlebars')));

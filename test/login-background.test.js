@@ -114,3 +114,11 @@ test('separate light and dark wallpaper uploads and resets preserve the other sl
   await assert.rejects(()=>x.svc.reset(x.session,{mode:'anything'}));
  }finally{x.cleanup()}
 });
+
+test('managed public appearance remembers the validated theme family for standalone documents',async()=>{
+ const x=fixture();try{
+  await x.svc.saveDefaultAppearance(x.session,{family:'matrix',mode:'light',background:'white',accent:'gray'});
+  const saved=JSON.parse(fs.readFileSync(path.join(x.base,'styles','mcd-login-text.json'),'utf8'));
+  assert.deepEqual(saved.appearance,{family:'matrix',mode:'light',background:'white',accent:'gray'});
+ }finally{x.cleanup()}
+});

@@ -95,7 +95,7 @@ test('settings are validated and unusable stored values fall back to defaults', 
     for (const bad of [{ diskCritical: 0 }, { diskCritical: 20 }, { goneDays: 1.5 }, { refresh: 1 }, { networks: 'x' }, { networks: [{ range: 'nope' }] }, { networks: [{ range: '10.0.0.0/8' }, { range: '10.9.9.9/8' }] }]) assert.throws(() => settings.validate(Object.assign({}, ok, bad)), { userError: true }, JSON.stringify(bad));
     assert.deepEqual(settings.clean(null), settings.DEFAULTS);
     assert.equal(settings.clean({ diskCritical: 'x' }).diskCritical, 5);
-    assert.equal(settings.DEFAULTS.startPage, 'devices'); assert.deepEqual(settings.DEFAULTS.networks, []);
+    assert.equal(settings.DEFAULTS.startPage, 'dashboard'); assert.equal(settings.clean({startPage:'devices'}).startPage,'devices'); assert.equal(settings.clean({startPage:'invalid'}).startPage,'dashboard'); assert.deepEqual(settings.DEFAULTS.networks, []);
 });
 
 test('CSV cells cannot start a formula, and page data cannot close the script tag', () => {

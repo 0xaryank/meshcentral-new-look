@@ -7,7 +7,7 @@ const vm = require('node:vm');
 const { createService } = require('../lib/service');
 const { windows, fakeServer, session, admin } = require('./helpers');
 const view = fs.readFileSync(path.join(__dirname, '../views/meshcentralnewlook.handlebars'), 'utf8');
-const start = view.indexOf("  if (me.tabs.includes('overview') && me.tabs.includes('statistics')) {");
+const start = view.lastIndexOf("  if (me.tabs.includes('overview')) {",view.indexOf("    const charts = [...(me.tabs.includes('statistics')"));
 const pickerCode = view.slice(start, view.indexOf('  // Split personal settings', start));
 const designCode=view.slice(view.indexOf('function chartDesignOptions('),view.indexOf('function chartAlternativeBody('));
 

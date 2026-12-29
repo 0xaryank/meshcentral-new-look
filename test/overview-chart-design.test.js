@@ -90,3 +90,47 @@ test('List option is limited to appropriate cards and renderer shows only safe a
     assert.ok(JSON.stringify(body).includes('3% free'));assert.ok(JSON.stringify(body).includes('Not reported'));
     assert.ok(JSON.stringify(ctx.chartAlternativeBody({...c,deviceList:{allowed:false,rows:[],total:0}},'list',()=>{})).includes('Device-list permission'));
 });
+
+test('optional charts have metric-aware defaults and every populated row reflows to full width',()=>{
+    const {ctx}=setup();
+    const ids=['userActivity','deviceActivity','groups','osVersions','patch','disk','uptime','makers','models','location'];
+    const defaults=ids.map(id=>Array.from(ctx.optionalChartDefaults(id)));
+    assert.deepEqual(defaults.map(x=>x[0]),['timeline','line','line','treemap','donut','columns','columns','line','line','split']);
+    assert.equal(defaults[0][1],'large');
+    const sizes=defaults.map(x=>x[1]);
+    for(const width of [1600,1240,1100,900,800,620,619,390]){
+        const spans=Array.from(ctx.optionalChartLayout(sizes,width));
+        assert.equal(spans.length,ids.length);
+        let sum=0;
+        for(const span of spans){assert.ok(span>0&&span<=12);sum+=span;assert.ok(sum<=12);if(sum===12)sum=0;}
+        assert.equal(sum,0,'complete rows at '+width);
+    }
+    assert.deepEqual(Array.from(ctx.optionalChartLayout(['large','small'],1600)),[9,3]);
+    assert.deepEqual(Array.from(ctx.optionalChartLayout(['large','small'],1100)),[8,4]);
+    assert.deepEqual(Array.from(ctx.optionalChartLayout(['medium'],1600)),[6]);
+});
+test('Matrix optional donut matches native thick dotted style and location has trusted/remote split',()=>{
+    const {ctx}=setup();
+    ctx.activeFamily=()=> 'matrix';
+    const c={id:'makers',title:'Manufacturers',rows:[{label:'Dell',count:5,filter:'maker:Dell'}]};
+    const parts=nodes(ctx.chartAlternativeBody(c,'donut',()=>{}));
+    assert.ok(parts.some(n=>n.tag==='mask'&&n.props.id==='fd-alt-mask-makers'));
+    assert.ok(parts.some(n=>n.tag==='circle'&&n.props['stroke-width']===21.5&&n.props.mask==='url(#fd-alt-mask-makers)'));
+    ctx.me.locationCard=true;ctx.me.admin=false;
+    const tree=ctx.renderOptionalOverview({extraCharts:[{id:'location'}],places:[{label:'Trusted',count:3,filter:'place:Trusted'},{label:'Remote',count:1,filter:'place:Remote'}]});
+    const all=nodes(tree);
+    assert.ok(all.some(n=>n.props['data-overview-design']==='split'));
+    assert.equal(all.filter(n=>n.props.class==='fd-location-piece').length,2);
+    assert.ok(all.some(n=>n.children.includes('3 · 75%')));
+    assert.ok(all.some(n=>n.children.includes('1 · 25%')));
+});
+
+test('OS version treemap allocates proportional non-overlapping rectangles and omits zero cells',()=>{
+  const {ctx}=setup();
+  const rows=[{label:'A',count:14},{label:'B',count:5},{label:'C',count:5},{label:'D',count:0}];
+  const layout=Array.from(ctx.osTreemapLayout(rows));assert.equal(layout.length,3);
+  for(const t of layout){assert.ok(t.w>0&&t.h>0&&t.x>=0&&t.y>=0&&t.x+t.w<=1+1e-9&&t.y+t.h<=1+1e-9);assert.ok(Math.abs(t.w*t.h-t.row.count/24)<1e-9);}
+  for(let i=0;i<layout.length;i++)for(let j=i+1;j<layout.length;j++){const a=layout[i],b=layout[j];assert.ok(Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)<1e-9||Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)<1e-9);}
+  assert.equal(ctx.osTreemapLayout([]).length,0);
+  assert.deepEqual(Array.from(ctx.chartDesignOptions('osVersions'),x=>x[0]),['default','columns','line']);assert.equal(Array.from(ctx.chartDesignOptions('osVersions'))[0][1],'Treemap');
+});

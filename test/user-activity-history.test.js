@@ -39,3 +39,29 @@ test('Overview User activity receives sampled time history without changing Stat
  assert.equal(overview.extraCharts[0].history.points.length,2);
  assert.equal(overview.extraCharts[0].history.points[1].counts[ACTIVITY_STATES.indexOf('Idle')],1);
 });
+
+test('enabling user activity records an observation immediately; background history samples while Overview is closed',async(t)=>{
+    const {handler,docs,calls}=fakeServer([windows('a'),windows('b')]);
+    let now=Date.now();
+    t.mock.timers.enable({apis:['setInterval']});
+    const s=createService({pluginHandler:handler,log(){},isActive:()=>true,now:()=>now});
+    s.start();
+    try{
+        await s.handle({pluginaction:'saveOverviewCards',cards:['userActivity']},session(admin));
+        const first=now;
+        docs.get('node//a').idletime=1200;
+        now+=ACTIVITY_INTERVAL;
+        const before=calls.filter(c=>c[0]==='All'&&c[1]==='node').length;
+        t.mock.timers.tick(60000);
+        await new Promise(resolve=>setImmediate(resolve));
+        assert.ok(calls.filter(c=>c[0]==='All'&&c[1]==='node').length>before,'background timer read actual device data');
+        docs.get('node//a').idletime=0;
+        const result=await s.handle({pluginaction:'overview'},session(admin));
+        const points=result.extraCharts[0].history.points;
+        assert.equal(points.length,2);
+        assert.equal(points[0].t,first);
+        assert.equal(points[1].t,now);
+        assert.equal(points[1].counts[ACTIVITY_STATES.indexOf('Idle')],1);
+        assert.equal(ACTIVITY_INTERVAL,5*60000);
+    }finally{s.stop();}
+});

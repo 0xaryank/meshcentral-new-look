@@ -2,9 +2,10 @@
 // Seed the loading canvas before the login body is parsed; scoped CSS only.
 try {
  if(localStorage.getItem('meshcentralnewlook.loginMode.v1')==='light')document.documentElement?.classList?.add('mcd-login-seed-light');
+ if(/\/terms\/?$/.test(window.location?.pathname||''))document.documentElement?.classList?.add('mcd-info-seed');
 }catch(error){}
 document.addEventListener('DOMContentLoaded',async function(){
- if(!document.body.classList.contains('login')||!document.getElementById('loginpanelform'))return;
+ if(!document.body.classList.contains('login')||!document.getElementById('loginpanelform')){await mcdNativeInfo();return;}
  const release=()=>document.body.classList.add('mcd-login-release');
  const cell=document.getElementById('logincell');if(!cell){release();return;}
  // An uncached, owned preference document must be present before applying any login styling.
@@ -87,3 +88,87 @@ document.addEventListener('DOMContentLoaded',async function(){
  const token=document.getElementById('tokenOkButton');if(token)token.value='Verify and continue';
 });
 
+
+// Match only MeshCentral's standalone document and result templates. Keep all
+// native legal text, links, translations, result data and control handlers.
+async function mcdNativeInfo(){
+ const body=document.body,root=document.documentElement,byId=id=>document.getElementById(id);
+ const column=byId('column_l'),masthead=byId('masthead'),central=byId('centralTable');
+ const terms=/\/terms\/?$/.test(window.location?.pathname||'')&&column&&masthead;
+ const error=byId('text1')?.textContent?.trim()==='404'&&byId('text2')&&byId('text3')&&(column||central);
+ const message=byId('mainTitle')&&byId('mainMessage')&&(column||central);
+ const download=byId('message')&&byId('filetable')&&central;
+ const kind=terms?'terms':error?'error':message?'message':download?'download':null;
+ const release=()=>root?.classList?.remove('mcd-info-seed');
+ if(!kind){release();return;}
+ let own, timer;
+ // Native 404 responses deliberately forbid fetch/connect-src. Verify the
+ // existing managed stylesheet through style-src instead of weakening CSP.
+ if(kind==='error'){
+  const active=await new Promise(resolve=>{
+   const link=document.createElement('link');link.rel='stylesheet';link.href='/styles/mcd-login-background.css?v='+Date.now();
+   const finish=value=>{clearTimeout(timer);link.remove();resolve(value);};
+   link.addEventListener('load',()=>finish(true),{once:true});
+   link.addEventListener('error',()=>finish(false),{once:true});
+   timer=setTimeout(()=>finish(false),2500);document.head.append(link);
+  });
+  if(active)own={schema:'mcd-login-copy-v1'};
+ }else{
+  const controller=typeof AbortController==='function'?new AbortController():null;
+  try{
+   if(controller)timer=setTimeout(()=>controller.abort(),2500);
+   const response=await fetch('/styles/mcd-login-text.json?v='+Date.now(),{cache:'no-store',...(controller?{signal:controller.signal}:{})});
+   if(response.ok)own=await response.json();
+  }catch(error){}finally{if(timer)clearTimeout(timer);}
+ }
+ if(own?.schema!=='mcd-login-copy-v1'){release();return;}
+ let cached=null,savedMode=null;
+ try{cached=JSON.parse(localStorage.getItem('meshcentralnewlook.startupCanvas.v1')||'null');savedMode=localStorage.getItem('meshcentralnewlook.loginMode.v1');}catch(error){}
+ const known=['default','bento','matrix','form'];
+ const family=known.includes(cached?.family)?cached.family:known.includes(own.appearance?.family)?own.appearance.family:'default';
+ let mode=['light','dark'].includes(savedMode)?savedMode:cached?.mode==='light'||(!cached&&own.appearance?.mode==='light')?'light':'dark';
+ // Use exact rendered theme colors if available. Only plain hex colors are
+ // accepted; never interpret stored values as HTML, CSS declarations or URLs.
+ const fields={canvas:'canvas',ink:'ink',muted:'muted',edge:'edge',line:'line',focus:'focus',panel:'panel'};
+ const toggle=document.createElement('button');toggle.type='button';toggle.id='mcd-info-mode-toggle';
+ function apply(){
+  body.dataset.mcdInfo=kind;body.dataset.mcdInfoFamily=family;body.dataset.mcdInfoMode=mode;
+  for(const key of Object.keys(fields)){
+   const value=key==='canvas'?cached?.canvas:cached?.palette?.[key];
+   if(cached?.mode===mode&&typeof value==='string'&&/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(value))body.style.setProperty('--mcd-doc-'+key,value);
+   else body.style.removeProperty('--mcd-doc-'+key);
+  }
+  if(!cached&&family==='default'&&own.appearance?.mode===mode){
+   const canvas={black:'#000000',charcoal:'#191B1D',midnight:'#1B1E3D',white:'#FFFFFF',ice:'#E0F5FF',mint:'#F0FFF3'}[own.appearance.background];
+   const focus=(mode==='light'?{gray:'#405D7A',olive:'#465400',blue:'#123DA0'}:{blue:'#8FAAFF',green:'#83F33D',purple:'#D59AFF'})[own.appearance.accent];
+   if(canvas)body.style.setProperty('--mcd-doc-canvas',canvas);if(focus)body.style.setProperty('--mcd-doc-focus',focus);
+  }
+  const light=mode==='light',target=light?'dark':'light';
+  toggle.setAttribute('aria-label','Switch to '+target+' mode');toggle.title='Switch to '+target+' mode';
+  toggle.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(light?'<path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z"/>':'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M6.35 17.65l-1.42 1.42M17.65 6.35l1.42-1.42"/>')+'</svg>';
+ }
+ toggle.addEventListener('click',()=>{mode=mode==='light'?'dark':'light';apply();});
+ if(terms&&masthead){
+  const footer=byId('footer'),back=byId('backLink')||footer?.querySelector('a[href="/"]');
+  if(back){back.classList.add('mcd-doc-back');masthead.append(back);}
+  // All footer links other than Back (including certificate links and custom
+  // notices) stay exactly where MeshCentral put them.
+ }
+ if(download){
+  const image=byId('fileimage'),link=byId('fileimagelink');
+  if(image&&link){
+   const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');
+   icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('class','mcd-doc-file-icon');icon.setAttribute('aria-hidden','true');
+   const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+   path.setAttribute('d','M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6');path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.6');path.setAttribute('stroke-linejoin','round');path.setAttribute('stroke-linecap','round');
+   icon.append(path);link.append(icon);link.setAttribute('aria-label',image.title||'File');
+   image.hidden=true;
+  }
+ }
+ if(masthead)masthead.append(toggle);else body.append(toggle);
+ if(!column&&central){
+  const main=central.rows?.[0]?.cells?.[0];
+  if(main){const card=document.createElement('section');card.className='mcd-doc-result';card.append(...main.childNodes);main.append(card);}
+ }
+ body.classList.add('mcd-native-info');apply();release();
+}

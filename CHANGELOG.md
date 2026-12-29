@@ -1,5 +1,26 @@
 # Changelog
 
+## v1.1.0
+
+### Dashboard
+- Unified all ten optional Overview charts in Settings, prevented duplicates, and added suitable per-card chart designs/sizes and Move to top. The default dashboard and Statistics remain intact.
+- Improved responsive chart packing and theme palettes, thick circular donuts, real User Activity history, and paired User Activity/Location above Priority Issues only when both are enabled.
+- OS Versions now defaults to a proportional treemap with a bounded, scrollable version list and no visible scrollbar; legacy donut preferences migrate.
+
+### Native console
+- Restored Desktop/Connect dropdown actions, themed Connect/Disconnect controls, readable confirmation buttons, centered dialogs with whole-shell dimming, and aligned script/device controls.
+- Responsive tile columns and reliable final-device rendering, including after native refresh; compact mobile navigation retains desktop appearance.
+- One start-page preference (Dashboard or My Devices), and clicking the server title returns to the selected home.
+- Consistent tab hover/selection geometry, simplified legacy artwork and profile avatar, Matrix heading/count colors and dotted header.
+- Endpoint Security device headers remain pinned while rows scroll. Other plugins and standalone tables are unchanged.
+
+### Native pages and login
+- Modernized Terms & Privacy, 404, verification and download-result pages without changing original text, links or security policy.
+- Fixed login appearance when existing custom public assets are present using MeshCentral’s separate native theme pack on supported single-domain setups. Existing custom scripts/styles are retained, administrator heading/background preferences remain isolated, and disabling New Look removes only its runtime integration. Existing custom templates, selected theme packs and multi-domain setups are left untouched.
+
+### Verification
+- 135 automated tests and browser regressions with isolated MeshCentral 1.3.2, synthetic devices and eight appearances.
+
 ## v1.0.0
 
 First release of this repository, based on MeshCentral Dashboard by maxdorx and contributors.

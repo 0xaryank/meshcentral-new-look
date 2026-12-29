@@ -19,10 +19,11 @@ const html=fs.readFileSync(path.join(__dirname,'../views/meshcentralnewlook.hand
   await p.route('http://fixture.invalid/**',route=>route.fulfill({contentType:'text/html',body:html}));
   await p.goto('http://fixture.invalid/');
   const chart=p.locator('.fd-user-activity-history');await chart.waitFor();
-  await chart.getByText('Collecting activity data…',{exact:true}).waitFor();
+  await chart.getByText('First observation recorded. Samples every 5 minutes.',{exact:true}).waitFor();
   assert.equal(await chart.locator('polyline').count(),0,'No fabricated historical lines');
+  assert.ok(await chart.locator('circle').count()>0,'Initial actual snapshot is displayed');
   const node=f.docs.get('node//w1');node.idletime=1200;f.docs.set('node//w1',node);
-  t+=1800000;await p.reload();await chart.waitFor();
+  t+=300000;await p.reload();await chart.waitFor();
   assert.ok(await chart.locator('polyline').count()>=2,'real active and idle series');
   await p.setViewportSize({width:390,height:680});await p.waitForTimeout(120);
   assert.ok(await chart.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'history chart fits mobile');

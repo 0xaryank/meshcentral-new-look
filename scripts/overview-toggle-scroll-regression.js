@@ -32,14 +32,14 @@ const html=fs.readFileSync(path.join(__dirname,'../views/meshcentralnewlook.hand
  await stable(disk,false);await stable(disk,true);
  const selected=await pick.locator('input:not(:disabled):checked').evaluateAll(els=>els.map(e=>e.getAttribute('aria-label')));
  assert.deepEqual(selected,['User activity','System drive free space','Manufacturers']);
- const up=pick.getByRole('button',{name:'Move Manufacturers up',exact:true});await up.click();
+ const up=pick.getByRole('button',{name:'Move Manufacturers to top',exact:true});await up.click();
  const order=await pick.locator('input:not(:disabled):checked').evaluateAll(els=>els.map(e=>e.getAttribute('aria-label')));
- assert.deepEqual(order,['User activity','Manufacturers','System drive free space']);
+ assert.deepEqual(order,['Manufacturers','User activity','System drive free space']);
  const save=page.getByRole('button',{name:'Save dashboard cards',exact:true});
  await save.scrollIntoViewIfNeeded();const scrollBefore=await page.evaluate(()=>document.scrollingElement.scrollTop);
  await save.click();await page.locator('#fdExtraCardsStatus').getByText('Saved',{exact:true}).waitFor();
  assert.ok(Math.abs(scrollBefore-await page.evaluate(()=>document.scrollingElement.scrollTop))<=1,'Save moved the settings view');
- assert.deepEqual((await ask('settings')).overviewCards,['userActivity','makers','disk']);
+ assert.deepEqual((await ask('settings')).overviewCards,['makers','userActivity','disk']);
  await page.setViewportSize({width:390,height:680});await page.reload();await makers.waitFor();
  await page.getByRole('combobox',{name:'Appearance mode'}).selectOption('light');
  await stable(row('Models'),true);await stable(row('Models'),false);

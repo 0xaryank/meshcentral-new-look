@@ -55,3 +55,71 @@ test('managed static assets are never overwritten if edited, and reload ownershi
     assert.equal(fs.readFileSync(css,'utf8'),'/* administrator modification */');
     assert.equal(d.webpublicpath,undefined);
 });
+
+test('native theme pack coexists with Manager custom public assets without changing them', t => {
+    const server = make(t,{sitestyle:3}), d=server.config.domains[''];
+    const original=path.join(server.datapath,'manager-public');
+    fs.mkdirSync(path.join(original,'scripts'),{recursive:true});
+    fs.mkdirSync(path.join(original,'styles'));
+    const manager='/* MeshCentral Manager UI v1 */\nwindow.managerPreserved=true;';
+    fs.writeFileSync(path.join(original,'scripts/custom.js'),manager);
+    fs.writeFileSync(path.join(original,'styles/custom.css'),'/* original */');
+    server.webPublicOverridePath=original;
+    const release=installNativeLogin(server,assets);
+    assert.equal(typeof release,'function');
+    assert.equal(server.webPublicOverridePath,original);
+    assert.equal(d.webpublicpath,undefined);
+    assert.equal(d.themepack,'meshcentralnewlook-native-login');
+    const root=path.join(server.datapath,'theme-pack',d.themepack,'public');
+    assert.equal(fs.readFileSync(path.join(root,'scripts/theme.js'),'utf8'),fs.readFileSync(path.join(assets,'scripts/custom.js'),'utf8'));
+    assert.equal(fs.readFileSync(path.join(root,'styles/theme.css'),'utf8'),fs.readFileSync(path.join(assets,'styles/custom.css'),'utf8'));
+    assert.equal(fs.existsSync(path.join(root,'scripts/custom.js')),false);
+    assert.equal(fs.readFileSync(path.join(original,'scripts/custom.js'),'utf8'),manager);
+    const old=release, latest=installNativeLogin(server,assets);
+    old(); assert.equal(d.themepack,'meshcentralnewlook-native-login');
+    latest(); assert.equal(d.themepack,undefined);
+    assert.equal(fs.readFileSync(path.join(original,'scripts/custom.js'),'utf8'),manager);
+});
+
+test('theme pack retains admin login preferences, read/write isolation and rollback', async t => {
+    const server=make(t,{id:'',sitestyle:3}), d=server.config.domains[''];
+    const original=path.join(server.datapath,'custom-public');fs.mkdirSync(original);d.webpublicpath=original;
+    const {createLoginBackground}=require('../lib/login-background');
+    const release=installNativeLogin(server,assets); assert.equal(typeof release,'function');
+    const svc=createLoginBackground(server);t.after(()=>svc.stop());
+    const s={domain:d,user:{_id:'user//admin',siteadmin:0xffffffff},ws:{}};
+    assert.equal(svc.status(s).available,true);
+    await svc.saveHeading(s,{heading:'Test heading'});
+    await svc.saveDefaultAppearance(s,{family:'matrix',mode:'light'});
+    const stored=path.join(server.datapath,'theme-pack',d.themepack,'public/styles/mcd-login-text.json');
+    assert.equal(JSON.parse(fs.readFileSync(stored,'utf8')).heading,'Test heading');
+    assert.deepEqual(fs.readdirSync(original),[]);
+    release();assert.equal(svc.status(s).available,false);
+    const again=installNativeLogin(server,assets);assert.equal(svc.status(s).heading,'Test heading');
+    again();assert.equal(d.webpublicpath,original);
+});
+test('existing third-party theme packs are not replaced', t=>{
+    const server=make(t,{sitestyle:3,themepack:'existing-theme'});
+    assert.equal(installNativeLogin(server,assets),null);
+    assert.equal(server.config.domains[''].themepack,'existing-theme');
+    assert.deepEqual(fs.readdirSync(server.datapath),[]);
+});
+test('style 2 uses native page-scoped custom-file tags without overwriting other settings',t=>{
+    const server=make(t,{sitestyle:2}),d=server.config.domains[''];
+    const original=path.join(server.datapath,'manager');fs.mkdirSync(original);server.webPublicOverridePath=original;
+    const release=installNativeLogin(server,assets);
+    assert.equal(typeof release,'function');
+    assert.deepEqual(d.customfiles,[{scope:['login2'],css:['theme.css'],js:['theme.js']}]);
+    release();assert.equal(d.customfiles,undefined);assert.equal(d.themepack,undefined);
+    d.customfiles=[{scope:['all'],js:['another.js']}];
+    assert.equal(installNativeLogin(server,assets),null);
+    assert.deepEqual(d.customfiles,[{scope:['all'],js:['another.js']}]);
+});
+test('theme pack never shadows a pre-existing theme asset URL',t=>{
+    const server=make(t,{sitestyle:3}),d=server.config.domains[''];
+    const original=path.join(server.datapath,'manager');fs.mkdirSync(path.join(original,'scripts'),{recursive:true});
+    server.webPublicOverridePath=original;
+    const asset=path.join(original,'scripts/theme.js');fs.writeFileSync(asset,'existing theme script');
+    assert.equal(installNativeLogin(server,assets),null);
+    assert.equal(d.themepack,undefined);assert.equal(fs.readFileSync(asset,'utf8'),'existing theme script');
+});

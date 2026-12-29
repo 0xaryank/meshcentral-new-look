@@ -17,6 +17,7 @@ module.exports.meshcentralnewlook = function meshcentralNewLookPlugin(pluginHand
     const PAGE_VIEW = path.join(__dirname, 'views', 'meshcentralnewlook');
     const plugin = {};
     plugin.setHostTheme = require('./lib/host-theme');
+    plugin.styleLegacyArtwork = require('./lib/legacy-artwork');
     plugin.stylePluginFrames = require('./lib/plugin-frame-theme');
     plugin.setSelectFallback = require('./lib/select-fallback');
     Object.assign(plugin, require('./lib/browser-appearance'));
@@ -262,6 +263,7 @@ module.exports.meshcentralnewlook = function meshcentralNewLookPlugin(pluginHand
             });
             delete window.__meshcentralNewLookStarted;
             delete window.__meshcentralNewLookStart;
+            delete window.__meshcentralNewLookHome;
             delete window.__meshcentralNewLookRestoreDashboard;
             delete window.__meshcentralNewLookWatch; // Compatibility with older versions.
             safely(function () { if (typeof window.adjustPanels === 'function') window.adjustPanels(); });
@@ -391,6 +393,7 @@ module.exports.meshcentralnewlook = function meshcentralNewLookPlugin(pluginHand
                     getstore('deviceView', null) === null && typeof onDeviceViewChange === 'function') {
                     try { pluginHandler.meshcentralnewlook.nativeDefault('deviceView', Number(document.getElementById('viewselect')?.value) || 1, 2, onDeviceViewChange); } catch (error) { /* Keep native view if unavailable. */ }
                 }
+                window.__meshcentralNewLookHome = result.tabs.length > 0 && result.open === true;
                 pluginHandler.meshcentralnewlook.showNavigation(result.tabs.length > 0);
                 pluginHandler.meshcentralnewlook.setHostTheme(result.hostTheme === true, result.customMasthead);
                 pluginHandler.meshcentralnewlook.setAppearance(result.hostTheme === true, result.appearance);
@@ -409,7 +412,7 @@ module.exports.meshcentralnewlook = function meshcentralNewLookPlugin(pluginHand
                     pluginHandler.meshcentralnewlook.startupCover?.(false);
                     return;
                 }
-                pluginHandler.meshcentralnewlook.openDashboard();
+                pluginHandler.meshcentralnewlook.openDashboard(!restore && mayOpen ? 'overview' : undefined);
                 pluginHandler.meshcentralnewlook.startupCover?.(false, result.hostTheme === true);
                 // Never leave someone on an empty home page.
                 window.setTimeout(function () {
@@ -611,7 +614,7 @@ module.exports.meshcentralnewlook = function meshcentralNewLookPlugin(pluginHand
     };
 
     plugin.openDashboard = function openDashboard(desiredTab) {
-        var settings = desiredTab === 'settings';
+        var tab = desiredTab === 'settings' || desiredTab === 'overview' ? desiredTab : null;
         if (typeof goPlugin !== 'function') return false;
         var before = document.getElementById('p43iframe');
         // Native goPlugin always replaces the iframe URL, which blanks an already
@@ -623,25 +626,29 @@ module.exports.meshcentralnewlook = function meshcentralNewLookPlugin(pluginHand
                 if (app && before.contentDocument.querySelector('#fdTabs [data-tab]')) cached = app;
             } catch (error) { /* Navigate normally for an unloaded or inaccessible frame. */ }
         }
-        if (cached && document.body.classList.contains('meshcentralnewlook-page')) { cached.selectTab(settings ? 'settings' : null); return false; }
+        if (cached && document.body.classList.contains('meshcentralnewlook-page')) { cached.selectTab(tab); return false; }
         if (cached && typeof go === 'function') go(43);
-        else { cached = null; goPlugin('meshcentralnewlook', 'Dashboard'); }
+        else {
+            cached = null;
+            if (tab) try { window.sessionStorage.setItem('meshcentralnewlook.tab', tab); } catch (error) {}
+            goPlugin('meshcentralnewlook', 'Dashboard');
+        }
         var view = 43;
         try { view = xxcurrentView; } catch (error) { /* Best effort. */ }
         if (view !== 43) return false; // MeshCentral refused, for example to ask for two-factor setup
         try { window.localStorage.setItem('meshcentral.page43plugin', 'meshcentralnewlook'); } catch (error) { /* Storage can be disabled. */ }
         pluginHandler.meshcentralnewlook.setSelected(true);
         window.setTimeout(function () { window.pluginHandler?.meshcentralnewlook?.fitFrame(); }, 0);
-        if (cached) { cached.selectTab(settings ? 'settings' : null); return false; }
-        if (settings) {
+        if (cached) { cached.selectTab(tab); return false; }
+        if (tab) {
             var tries = 0;
             var timer = window.setInterval(function () {
                 var frame = document.getElementById('p43iframe');
                 if (++tries > 100 || !window.pluginHandler?.meshcentralnewlook || !document.body.classList.contains('meshcentralnewlook-page') || !frame || (frame.getAttribute('src') || '').indexOf('pin=meshcentralnewlook') < 0) { window.clearInterval(timer); return; }
                 try {
-                    if (frame.contentWindow.MeshCentralNewLookApp && frame.contentDocument.querySelector('#fdTabs [data-tab=settings]')) {
+                    if (frame.contentWindow.MeshCentralNewLookApp && frame.contentDocument.querySelector('#fdTabs [data-tab]')) {
                         window.clearInterval(timer);
-                        frame.contentWindow.MeshCentralNewLookApp.selectTab('settings');
+                        frame.contentWindow.MeshCentralNewLookApp.selectTab(tab);
                     }
                 } catch (error) { /* Still loading. */ }
             }, 100);
@@ -662,6 +669,10 @@ module.exports.meshcentralnewlook = function meshcentralNewLookPlugin(pluginHand
     };
 
     plugin.receiveMessage = function receiveMessage(server, message) {
+        // A start or saveStartPage reply includes the account's effective, permission-checked home.
+        if (message.ok && Array.isArray(message.result?.tabs) && typeof message.result.open === 'boolean') {
+            window.__meshcentralNewLookHome = message.result.tabs.length > 0 && message.result.open;
+        }
         var loginHandoff=window.__meshcentralNewLookLoginHandoff;
         if(loginHandoff&&message.requestId===loginHandoff.id){
             window.clearTimeout(loginHandoff.timer);delete window.__meshcentralNewLookLoginHandoff;
@@ -703,6 +714,6 @@ module.exports.meshcentralnewlook = function meshcentralNewLookPlugin(pluginHand
         try { frame.contentWindow.MeshCentralNewLookApp.receive(message); } catch (error) { /* Closed or loading. */ }
     };
 
-    plugin.exports = ['onWebUIStartupEnd', 'startupCover', 'watchLifecycle', 'nativeDefault', 'restoreNativeDefaults', 'askStart', 'setHostTheme', 'setAppearance', 'setSelectFallback', 'stylePluginFrames', 'styleDeviceList', 'osIcon', 'updateModeShortcut', 'installNavigation', 'showNavigation', 'setSelected', 'setSubMenu', 'fitFrame', 'openDashboard', 'goPageStart', 'receiveMessage'];
+    plugin.exports = ['onWebUIStartupEnd', 'startupCover', 'watchLifecycle', 'nativeDefault', 'restoreNativeDefaults', 'askStart', 'setHostTheme', 'setAppearance', 'setSelectFallback', 'stylePluginFrames', 'styleLegacyArtwork', 'styleDeviceList', 'osIcon', 'updateModeShortcut', 'installNavigation', 'showNavigation', 'setSelected', 'setSubMenu', 'fitFrame', 'openDashboard', 'goPageStart', 'receiveMessage'];
     return plugin;
 };
