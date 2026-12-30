@@ -4,8 +4,6 @@ A modern fleet-health dashboard **and** a cohesive interface for [MeshCentral](h
 
 **v1.1.2** · MeshCentral 1.3.2+ · [Apache 2.0](LICENSE) · [Changelog](CHANGELOG.md)
 
-![Core dark overview](docs/screenshots/v1.1.1/newlook-default-dark.png)
-
 ## Install
 
 1. Enable plugins in MeshCentral if necessary: `"settings": { "plugins": { "enabled": true } }` in the server configuration.
