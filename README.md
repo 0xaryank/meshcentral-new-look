@@ -16,10 +16,6 @@ A modern fleet-health dashboard **and** a cohesive interface for [MeshCentral](h
 
 4. Install, then reload. The new dashboard appears in the main navigation. The first administrator selects the initial look; regular users may choose their own or use the server default.
 
-> Upgrading from v1.0.0 preserves saved preferences. Back up your server before upgrading and restart MeshCentral after plugin changes. Older experimental installations numbered above v1.1.2 may require a manual migration.
-
-> New Look is an independent plugin with ID `meshcentralnewlook`. Disable the original Maxdorx Dashboard (`meshcentraldashboard`) and MeshCentral Modern Dashboard (`meshcentralmoderndashboard`) before enabling it. Do not use an older plugin's update button to migrate. Keep backups and restart MeshCentral after plugin changes.
-
 ## Four distinct styles, two modes each
 
 Each style has its own surface, chart and navigation language. Light and dark versions share the same workflow and preserve consistent device platform icons and severity meanings.
