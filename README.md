@@ -29,7 +29,7 @@ Each style has its own surface, chart and navigation language. Light and dark ve
 | Core | Bento |
 | --- | --- |
 | Layered glass, gradient accents and optional custom accent color. | Bold asymmetric tiles, compact colorful chart segments and restrained navigation. |
-| ![Core dark](docs/screenshots/v1.1.1/newlook-default-dark.png) | ![Bento dark](docs/screenshots/v1.1.1/newlook-bento-dark.png) |
+| <img src="docs/screenshots/v1.1.1/newlook-default-dark.png" alt="Core dark" width="1440"> | ![Bento dark](docs/screenshots/v1.1.1/newlook-bento-dark.png) |
 | ![Core light](docs/screenshots/v1.1.1/newlook-default-light.png) | ![Bento light](docs/screenshots/v1.1.1/newlook-bento-light.png) |
 
 | Matrix | Form |
