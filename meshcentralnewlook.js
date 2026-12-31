@@ -150,11 +150,16 @@ module.exports.meshcentralnewlook = function meshcentralNewLookPlugin(pluginHand
         var state = window.__meshcentralNewLookStartup;
         if (begin) {
             if (state || !document.body || !document.head) return;
-            var canvas = '#000', mode = 'dark';
+            var canvas = '#000000', mode = 'dark', rendered = null;
+            try { rendered = window.sessionStorage?.getItem('meshcentralnewlook.authRenderMode.v2'); } catch (error) {}
+            if (['light','dark'].includes(rendered)) mode=rendered;
+            else try {
+                var saved=localStorage.getItem('meshcentralnewlook.loginModePending') || localStorage.getItem('meshcentralnewlook.loginMode.v1');
+                if (['light','dark'].includes(saved))mode=saved;
+            } catch (error) {}
+            canvas = mode === 'light' ? '#FFFFFF' : '#000000';
             try {
-                mode = localStorage.getItem('meshcentralnewlook.loginModePending') || localStorage.getItem('meshcentralnewlook.loginMode.v1') || window.sessionStorage?.getItem('meshcentralnewlook.authRenderMode.v1') || 'dark';
                 var cached = JSON.parse(localStorage.getItem('meshcentralnewlook.startupCanvas.v1') || 'null');
-                canvas = mode === 'light' ? '#FFFFFF' : '#000000';
                 if (cached?.mode === mode && /^#[0-9a-f]{6}$/i.test(cached.canvas)) canvas = cached.canvas;
             } catch (error) { /* Storage is optional. */ }
             var cover = document.createElement('div'), line = document.createElement('span'), style = document.createElement('style');
@@ -339,15 +344,24 @@ module.exports.meshcentralnewlook = function meshcentralNewLookPlugin(pluginHand
                 var view = 0, blocked = false;
                 try { view = xxcurrentView; } catch (error) { /* Best effort. */ }
                 try { blocked = Boolean(features & 0x00040000) && count2factoraAuths() === 0; } catch (error) { /* Best effort. */ }
-                // A deliberate pre-auth mode selection follows the newly authenticated account.
-                // An ordinary login must not overwrite an existing account preference.
+                // Continue the actual mode of the native sign-in screen in this
+                // tab, even if it used the public default rather than an
+                // explicit toggle. Consume it once, never on ordinary refresh
+                // or navigation. The authenticated save retains both palettes.
                 if(result.hostTheme===true&&!blocked&&!window.__meshcentralNewLookLoginModeAttempted){
                     window.__meshcentralNewLookLoginModeAttempted=true;
                     var requested=null;
-                    try{requested=localStorage.getItem('meshcentralnewlook.loginModePending');}catch(error){/* Optional storage. */}
+                    try{
+                        requested=window.sessionStorage?.getItem('meshcentralnewlook.authRenderMode.v2');
+                        window.sessionStorage?.removeItem('meshcentralnewlook.authRenderMode.v2');
+                    }catch(error){/* Optional tab storage. */}
+                    try{
+                        if(!['light','dark'].includes(requested))requested=localStorage.getItem('meshcentralnewlook.loginModePending');
+                        localStorage.removeItem('meshcentralnewlook.loginModePending');
+                    }catch(error){/* Legacy explicit-toggle fallback. */}
                     if(requested==='light'||requested==='dark'){
                         if(result.appearance?.mode===requested){
-                            try{localStorage.removeItem('meshcentralnewlook.loginModePending');}catch(error){}
+                            try{localStorage.setItem('meshcentralnewlook.loginMode.v1',requested);}catch(error){}
                         }else{
                             var requestId='meshcentralnewlook-login-mode-'+Date.now();
                             var handoff={id:requestId,result:result,mode:requested};
@@ -357,8 +371,12 @@ module.exports.meshcentralnewlook = function meshcentralNewLookPlugin(pluginHand
                                 window.__meshcentralNewLookStart(result);
                             },5000);
                             window.__meshcentralNewLookLoginHandoff=handoff;
-                            meshserver.send({action:'plugin',plugin:'meshcentralnewlook',pluginaction:'saveAppearanceMode',requestId:requestId,mode:requested});
-                            return;
+                            try{
+                                meshserver.send({action:'plugin',plugin:'meshcentralnewlook',pluginaction:'saveAppearanceMode',requestId:requestId,mode:requested});
+                                return;
+                            }catch(error){
+                                window.clearTimeout(handoff.timer);delete window.__meshcentralNewLookLoginHandoff;
+                            }
                         }
                     }
                 }
@@ -721,8 +739,7 @@ module.exports.meshcentralnewlook = function meshcentralNewLookPlugin(pluginHand
             if(message.ok){
                 Object.assign(loginHandoff.result,message.result);
                 try{
-                    if(localStorage.getItem('meshcentralnewlook.loginModePending')===loginHandoff.mode)localStorage.removeItem('meshcentralnewlook.loginModePending');
-                    localStorage.setItem('meshcentralnewlook.loginMode.v1',loginHandoff.mode);
+                    if(['light','dark'].includes(loginHandoff.result.appearance?.mode))localStorage.setItem('meshcentralnewlook.loginMode.v1',loginHandoff.result.appearance.mode);
                 }catch(error){}
             }
             window.__meshcentralNewLookStart?.(loginHandoff.result);

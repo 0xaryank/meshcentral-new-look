@@ -36,18 +36,21 @@ test('Core opens a collapsed mode-specific shade palette using a named gradient 
  s.trigger().props.on.click();
  assert.equal(s.trigger().props['aria-expanded'],'true');
  assert.equal(s.palette().hidden,false);
- assert.deepEqual(labels(),['Blue accent','Royal blue accent','Sky blue accent','Green accent','Forest green accent','Lime green accent','Purple accent','Violet accent','Orchid accent']);
+ assert.deepEqual(labels(),['Royal blue accent','Blue accent','Sky blue accent','Green accent','Forest green accent','Lime green accent','Purple accent','Violet accent','Orchid accent']);
  assert.ok(s.swatches().every(n=>n.tag==='button'&&n.props.type==='button'));
  assert.equal(s.swatches()[0].props['aria-pressed'],'true');
- assert.equal(s.swatches()[0].style['--swatch'],'linear-gradient(95deg, #052EB0, #0463FB)');
+ assert.equal(s.find('Core accent color').value.toUpperCase(),'#0863DB');
+ assert.equal(s.swatches()[0].style['--swatch'],'linear-gradient(95deg, #2173DF, #5493E6)');
  s.find('Green accent').props.on.click();
  assert.equal(s.previews.at(-1).customAccent,'#329800');
  const gradient=setAppearance(true,s.previews.at(-1),{body:{}},true).gradient;
  assert.equal(s.find('Green accent').style['--swatch'],gradient);
  assert.equal(s.trigger().style['--swatch'],gradient);
  s.find('Appearance mode').props.on.change({target:{value:'light'}});
- assert.deepEqual(labels(),['Gray accent','Slate accent','Graphite accent','Olive accent','Sage accent','Moss accent','Blue accent','Denim accent','Ocean blue accent']);
- assert.equal(s.swatches()[0].style['--swatch'],'linear-gradient(95deg, #506C89, #607D9A)');
+ assert.deepEqual(labels(),['Royal blue accent','Blue accent','Denim accent','Ocean blue accent','Gray accent','Slate accent','Graphite accent','Olive accent','Sage accent','Moss accent']);
+ assert.equal(s.swatches()[0].style['--swatch'],'linear-gradient(95deg, #064CA9, #0863DB)');
+ assert.equal(s.find('Core accent color').value.toUpperCase(),'#0863DB');
+ assert.equal(s.swatches()[0].props['aria-pressed'],'true');
  s.find('Olive accent').props.on.click();
  assert.equal(s.previews.at(-1).customAccent,'#465400');
  s.find('Appearance mode').props.on.change({target:{value:'dark'}});
@@ -72,4 +75,15 @@ test('custom picker uses the same gradient, saves and resets without leaking to 
  s.find('Bento theme').props.on.click();
  assert.equal(s.all().find(n=>n.classList.contains('fd-custom-accent')).hidden,true);
  assert.equal(s.palette().hidden,true);
+});
+
+test('existing Royal blue custom choice remains selected and unchanged until reset',()=>{
+ for(const mode of ['dark','light']){
+  const s=settings(mode,'#0863DB');s.trigger().props.on.click();
+  assert.equal(s.swatches()[0].props['aria-pressed'],'true');
+  assert.equal(s.find('Core accent color').value,'#0863DB');
+  s.swatches()[0].props.on.click();
+  assert.equal(s.previews.at(-1).customAccent,undefined);
+  assert.equal(s.find('Core accent color').value,'#0863DB');
+ }
 });

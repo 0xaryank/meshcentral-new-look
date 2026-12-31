@@ -1,16 +1,21 @@
 /* Pure presentation on native MeshCentral login templates. No form handling. */
 // Seed the loading canvas before the login body is parsed; scoped CSS only.
 try {
- if(localStorage.getItem('meshcentralnewlook.loginMode.v1')==='light')document.documentElement?.classList?.add('mcd-login-seed-light');
- if(/\/terms\/?$/.test(window.location?.pathname||''))document.documentElement?.classList?.add('mcd-info-seed');
+ let handoff;
+ try{handoff=window.sessionStorage?.getItem('meshcentralnewlook.authRenderMode.v2');}catch(error){}
+ if((['light','dark'].includes(handoff)?handoff:localStorage.getItem('meshcentralnewlook.loginMode.v1'))==='light')document.documentElement?.classList?.add('mcd-login-seed-light');
 }catch(error){}
+try{if(/\/terms\/?$/.test(window.location?.pathname||''))document.documentElement?.classList?.add('mcd-info-seed');}catch(error){}
 document.addEventListener('DOMContentLoaded',async function(){
  const byId=id=>document.getElementById(id);
  const modern=!!byId('loginpanelform');
  const legacy=!!byId('loginpanel')&&!!byId('tokenpanel')&&!!byId('loginButton')&&!!byId('tokenOkButton');
  const mobile=legacy&&!document.body.classList.contains('login')&&!!byId('page_content')&&!!byId('masthead');
  if((!document.body.classList.contains('login')&&!mobile)||(!modern&&!legacy)){await mcdNativeInfo();return;}
- const release=()=>document.body.classList.add('mcd-login-release');
+ const release=()=>{
+  try{window.sessionStorage?.removeItem('meshcentralnewlook.authRenderMode.v2');}catch(error){}
+  document.body.classList.add('mcd-login-release');
+ };
  const cell=byId('logincell')||(mobile?byId('loginpanel')?.parentElement:null);if(!cell){release();return;}
  // An uncached, owned preference document must be present before applying any login styling.
  let value, timer;
@@ -50,18 +55,22 @@ document.addEventListener('DOMContentLoaded',async function(){
   const oldCaption=byId('loginuserpassdiv')?.firstElementChild||byId('loginpanel')?.querySelector?.('form > div > b')?.parentElement;
   if(oldCaption?.querySelector?.('b'))oldCaption.classList.add('mcd-auth-native-caption');
  }
- // This public preference is local to this login origin and never changes
- // an authenticated user's account settings or the administrator's defaults.
- const modeKey='meshcentralnewlook.loginMode.v1';
- let savedMode;
+ // The login form stays native. Record the mode actually displayed in this tab
+ // so the authenticated appearance can continue it once, without changing
+ // another tab's preference or the administrator's defaults before sign-in.
+ const modeKey='meshcentralnewlook.loginMode.v1', authModeKey='meshcentralnewlook.authRenderMode.v2';
+ let savedMode, renderedMode;
  try{savedMode=localStorage.getItem(modeKey);}catch(error){}
- let mode=['dark','light'].includes(savedMode)?savedMode:(value?.appearance?.mode==='light'?'light':'dark');
+ try{renderedMode=window.sessionStorage?.getItem(authModeKey);}catch(error){}
+ let mode=['dark','light'].includes(renderedMode)?renderedMode:['dark','light'].includes(savedMode)?savedMode:(value?.appearance?.mode==='light'?'light':'dark');
+ let recordedInTab=false;
  const modeToggle=document.createElement('button');modeToggle.type='button';modeToggle.id='mcd-login-mode-toggle';
  function applyMode(){
   const light=mode==='light', target=light?'dark':'light';
-  // This only seeds the next document's loading screen in this tab. It
-  // does not save the server's default into the user's account preference.
-  try{window.sessionStorage?.setItem('meshcentralnewlook.authRenderMode.v1',mode);}catch(error){}
+  // A confirmed native sign-in consumes this one-time indicator. No
+  // account settings are modified while the user is unauthenticated.
+  recordedInTab=false;
+  try{if(window.sessionStorage){window.sessionStorage.setItem(authModeKey,mode);recordedInTab=true;}}catch(error){}
   document.body.classList.toggle('mcd-auth-light',light);
   const sun='<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42M6.35 17.65l-1.42 1.42"/>';
   const moon='<path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z"/>';
@@ -72,7 +81,12 @@ document.addEventListener('DOMContentLoaded',async function(){
  applyMode();
  modeToggle.addEventListener('click',function(){
   mode=mode==='light'?'dark':'light';applyMode();applyLoginBackdrop();
-  try{localStorage.setItem(modeKey,mode);localStorage.setItem('meshcentralnewlook.loginModePending',mode);}catch(error){}
+  try{
+   localStorage.setItem(modeKey,mode);
+   // Fall back to the legacy one-time explicit handoff only when the tab
+   // storage is blocked. Never leave an origin-wide pending value otherwise.
+   if(!recordedInTab)localStorage.setItem('meshcentralnewlook.loginModePending',mode);
+  }catch(error){}
  });
  document.body.append(modeToggle);
  const bgLink=document.createElement('link');bgLink.rel='stylesheet';bgLink.href='styles/mcd-login-background.css?v='+Date.now();

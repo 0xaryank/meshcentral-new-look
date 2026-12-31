@@ -60,12 +60,12 @@ test('custom accent uses contrast-safe gradients and readable focus across light
    assert(contrast(focus,panel)>=4.5,mode+' '+customAccent+' focus contrast');
  }
  const a=render({family:'default',mode:'dark',customAccent:'#FA5E3E'});
- assert.notEqual(a.values.get('--mcd-accent'),'#052EB0');
+ assert.notEqual(a.values.get('--mcd-accent'),'#2173DF');
  setAppearance(false,{},a.document);assert.equal(a.values.size,0);
  const b=render({family:'bento',mode:'dark',customAccent:'#ff0000'});
  assert.equal(b.values.get('--mcd-accent'),'#C6F65E');
  const c=render({family:'default',mode:'dark',customAccent:'url(evil)'});
- assert.equal(c.values.get('--mcd-accent'),'#052EB0');
+ assert.equal(c.values.get('--mcd-accent'),'#2173DF');
 });
 
 test('accent-only preview returns precisely the rendered gradient and never mutates the preview target',()=>{
@@ -74,5 +74,16 @@ test('accent-only preview returns precisely the rendered gradient and never muta
   const preview=setAppearance(true,value,{body:{}},true);
   assert.equal(preview.gradient,render(value).values.get('--mcd-gradient'));
   assert.equal(preview.focus,render(value).values.get('--mcd-focus'));
+ }
+});
+
+test('stock Core accent matches an explicit Royal blue choice with the same contrast-safe tokens',()=>{
+ for(const mode of ['dark','light']){
+  const stock=render({family:'default',mode}).values;
+  const royal=render({family:'default',mode,customAccent:'#0863DB'}).values;
+  assert.deepEqual(stock,royal);
+  assert.notDeepEqual(render({family:'default',mode,customAccent:'#008D7B'}).values,stock);
+  const legacy=render({mode,background:mode==='light'?'white':'black',accent:mode==='light'?'gray':'blue'}).values;
+  assert.equal(legacy.get('--mcd-accent'),mode==='light'?'#939393':'#052EB0');
  }
 });

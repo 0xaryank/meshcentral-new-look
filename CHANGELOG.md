@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.1.3
+
+- Keeps the New Look login light/dark mode consistent after authentication without replacing administrator-customized login assets.
+- Restores native Terminal and Files Connect dropdown positioning and preserves the full Terminal bottom toolbar. Files and Registry connection controls share the Desktop and Terminal green/red state colors.
+- Sets the Core default accent to #0863DB and matches decorative native heading icons to the theme.
+- Uses consistent 16px spacing around Core Overview KPI cards.
+- Pins Software inventory column headings while scrolling and matches section dividers to the selected accent.
+- Themes individual device Events with the existing theme palette.
+- Uses restrained outlined, theme-accent device filter and selected-count badges on MeshCentral 1.3.3, retaining the zero-results warning. Plugin updates use a matching outlined blue version link when an upgrade is available.
+
 ## v1.1.2
 
 - Makes the previously verified v1.1.1 revisions available as a normal plugin update: Device/List defaults, single navigation selection, plain Matrix collapse border and neutral light first-sign-in button/selection outlines.

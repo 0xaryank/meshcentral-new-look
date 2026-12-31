@@ -2,7 +2,7 @@
 
 A modern fleet-health dashboard **and** a cohesive interface for [MeshCentral](https://meshcentral.com/). See what needs attention, explore device statistics, and personalize the native console without replacing MeshCentral or deploying another agent.
 
-**v1.1.2** · MeshCentral 1.3.2+ · [Apache 2.0](LICENSE) · [Changelog](CHANGELOG.md)
+**v1.1.3** · MeshCentral 1.3.2+ · [Apache 2.0](LICENSE) · [Changelog](CHANGELOG.md)
 
 ## Install
 

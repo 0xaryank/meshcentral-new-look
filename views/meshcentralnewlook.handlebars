@@ -835,7 +835,9 @@ html.fd-page.mcd-light:not(:is(.mcd-family-bento,.mcd-family-matrix,.mcd-family-
 html.fd-page:not(:is(.mcd-family-bento,.mcd-family-matrix,.mcd-family-form)) :is(.fd-card,.fd .fd-num){
  border-radius:16px;border-color:color-mix(in srgb,var(--fd-ink) 10%,transparent);background:var(--fd-default-glass);box-shadow:var(--fd-default-shadow);
 }
-html.fd-page:not(:is(.mcd-family-bento,.mcd-family-matrix,.mcd-family-form)) .fd-top{gap:16px;margin-bottom:18px}
+html.fd-page:not(:is(.mcd-family-bento,.mcd-family-matrix,.mcd-family-form)) .fd-top{gap:16px;margin-bottom:16px}
+/* Keep Core Overview card-row spacing equal above and below the four KPI cards. */
+html.fd-page:not(:is(.mcd-family-bento,.mcd-family-matrix,.mcd-family-form)) #fdApp:has(>.fd-top:first-child){padding-block-start:16px}
 html.fd-page:not(:is(.mcd-family-bento,.mcd-family-matrix,.mcd-family-form)) .fd .fd-num{
  position:relative;min-height:110px;justify-content:flex-start;padding:16px 19px;gap:0;
 }
@@ -1103,11 +1105,11 @@ const hostPlugin = () => window.parent.pluginHandler?.meshcentralnewlook;
 const defaults = { mode:'dark',accent: 'blue', background: 'black', name: '', logo: '' };
 const MODES=['Dark','Light'];
 const THEMES = [
-  {family:'default',name:'Core',mode:'dark',background:'black',accent:'blue',canvas:'#000000',panel:'#171A1D',ink:'#EDF0F2',muted:'#B1B9C0',line:'#3E4247',from:'#052EB0',to:'#0463FB',note:'Layered glass with custom accent'},
+  {family:'default',name:'Core',mode:'dark',background:'black',accent:'blue',canvas:'#000000',panel:'#171A1D',ink:'#EDF0F2',muted:'#B1B9C0',line:'#3E4247',from:'#2173DF',to:'#5493E6',note:'Layered glass with custom accent'},
   {family:'bento',name:'Bento',mode:'dark',background:'black',accent:'green',canvas:'#0B0B0D',panel:'#161618',ink:'#F3F3F5',muted:'#A2A2AC',line:'#29292D',from:'#C6F65E',to:'#C6F65E',note:'Bold, asymmetric tiles'},
   {family:'matrix',name:'Matrix',mode:'dark',background:'black',accent:'blue',canvas:'#080809',panel:'#0D0D0E',ink:'#F4F4F4',muted:'#A1A1AA',line:'#2B2B2E',from:'#F0F0F0',to:'#F0F0F0',note:'Dot-grid and segmented charts'},
   {family:'form',name:'Form',mode:'dark',background:'charcoal',accent:'blue',canvas:'#101012',panel:'#101012',ink:'#EFF1F6',muted:'#ABB3C3',line:'#202024',from:'#91A4FF',to:'#91A4FF',note:'Sculpted surfaces'},
-  {family:'default',name:'Core',mode:'light',background:'white',accent:'gray',canvas:'#FFFFFF',panel:'#EEF0F2',ink:'#20262E',muted:'#4D5863',line:'#CDD2D9',from:'#506C89',to:'#607D9A',note:'Layered glass with custom accent'},
+  {family:'default',name:'Core',mode:'light',background:'white',accent:'gray',canvas:'#FFFFFF',panel:'#EEF0F2',ink:'#20262E',muted:'#4D5863',line:'#CDD2D9',from:'#064CA9',to:'#0863DB',note:'Layered glass with custom accent'},
   {family:'bento',name:'Bento',mode:'light',background:'white',accent:'blue',canvas:'#EEEEF1',panel:'#FFFFFF',ink:'#18191D',muted:'#60616C',line:'#E0E0E4',from:'#42654D',to:'#4F7056',note:'Bold, asymmetric tiles'},
   {family:'matrix',name:'Matrix',mode:'light',background:'white',accent:'gray',canvas:'#F7F7F5',panel:'#FFFFFF',ink:'#151619',muted:'#5F6069',line:'#DCDCD8',from:'#396B70',to:'#49777B',note:'Dot-grid and segmented charts'},
   {family:'form',name:'Form',mode:'light',background:'ice',accent:'blue',canvas:'#E4E8F0',panel:'#E4E8F0',ink:'#202A38',muted:'#4A5668',line:'#B9C2D1',from:'#485D99',to:'#566DA8',note:'Sculpted surfaces'}
@@ -1817,14 +1819,14 @@ function drawSettings(d) {
   if(draft.family==='default'&&draft.customAccent)customByMode[draft.mode]=draft.customAccent;
   const presets={
     dark:[
-      [{name:'Blue',color:'#052EB0',stock:true},{name:'Royal blue',color:'#0863DB'},{name:'Sky blue',color:'#269BFF'}],
+      [{name:'Royal blue',color:'#0863DB',stock:true},{name:'Blue',color:'#052EB0'},{name:'Sky blue',color:'#269BFF'}],
       [{name:'Green',color:'#329800'},{name:'Forest green',color:'#008D7B'},{name:'Lime green',color:'#6AAE2F'}],
       [{name:'Purple',color:'#5900A4'},{name:'Violet',color:'#8B45CC'},{name:'Orchid',color:'#BC59C9'}]
     ],
     light:[
-      [{name:'Gray',color:'#506C89',stock:true},{name:'Slate',color:'#616B76'},{name:'Graphite',color:'#45515D'}],
-      [{name:'Olive',color:'#465400'},{name:'Sage',color:'#437050'},{name:'Moss',color:'#526E25'}],
-      [{name:'Blue',color:'#052EB0'},{name:'Denim',color:'#2759A6'},{name:'Ocean blue',color:'#106B9A'}]
+      [{name:'Royal blue',color:'#0863DB',stock:true},{name:'Blue',color:'#052EB0'},{name:'Denim',color:'#2759A6'},{name:'Ocean blue',color:'#106B9A'}],
+      [{name:'Gray',color:'#506C89'},{name:'Slate',color:'#616B76'},{name:'Graphite',color:'#45515D'}],
+      [{name:'Olive',color:'#465400'},{name:'Sage',color:'#437050'},{name:'Moss',color:'#526E25'}]
     ]
   };
   const stockAccent=mode=>presets[mode][0][0].color;
@@ -1854,7 +1856,8 @@ function drawSettings(d) {
       accentSwatches.push({mode,preset,button});
       return button;
     });
-    const group=h('div',{class:'fd-accent-preset-group'},h('span',{},colors[0].name),h('div',{class:'fd-accent-swatches',role:'group','aria-label':colors[0].name+' shades'},buttons));
+    const groupName=colors[0].name==='Royal blue'?'Blue':colors[0].name;
+    const group=h('div',{class:'fd-accent-preset-group'},h('span',{},groupName),h('div',{class:'fd-accent-swatches',role:'group','aria-label':groupName+' shades'},buttons));
     accentGroups.push({mode,group});
   }
   const triggerLabel=h('span',{class:'fd-accent-trigger-label'});
@@ -1871,7 +1874,7 @@ function drawSettings(d) {
     for(const {mode,group} of accentGroups)group.hidden=mode!==draft.mode;
     for(const {mode,preset,button} of accentSwatches){
       button.hidden=mode!==draft.mode;
-      const active=!button.hidden&&(preset.stock?!draft.customAccent:preset.color===draft.customAccent);
+      const active=!button.hidden&&(preset.stock?(!draft.customAccent||preset.color===draft.customAccent):preset.color===draft.customAccent);
       button.setAttribute('aria-pressed',String(active));
       if(active)selected=preset;
     }

@@ -21,7 +21,8 @@ const html=fs.readFileSync('views/meshcentralnewlook.handlebars','utf8').replace
  await trigger.waitFor();
  assert.equal(await trigger.getAttribute('aria-expanded'),'false');
  assert.equal(await palette.isVisible(),false);
- assert.equal(await trigger.evaluate(e=>e.style.getPropertyValue('--swatch')),'linear-gradient(95deg, #052EB0, #0463FB)');
+ assert.equal((await colorInput.inputValue()).toUpperCase(),'#0863DB');
+ assert.equal(await trigger.evaluate(e=>e.style.getPropertyValue('--swatch')),'linear-gradient(95deg, #2173DF, #5493E6)');
  await page.screenshot({path:'core-accent-palette-collapsed.png'});
  await trigger.click();
  assert.equal(await palette.isVisible(),true);
@@ -42,7 +43,7 @@ const html=fs.readFileSync('views/meshcentralnewlook.handlebars','utf8').replace
  await page.locator('.fd-custom-accent').screenshot({path:'core-accent-dark-palette-crop.png'});await page.screenshot({path:'core-accent-dark-palette.png'});
  await page.getByRole('button',{name:'Save appearance',exact:true}).click();await page.locator('#fdAppearanceStatus').getByText('Saved').waitFor();
  assert.equal((await ask('settings')).appearance.customAccent,'#008D7B');
- await mode.selectOption('light');assert.equal(await palette.locator('.fd-accent-swatch:visible').count(),9);
+ await mode.selectOption('light');assert.equal(await palette.locator('.fd-accent-swatch:visible').count(),10);
  await checkGradient(page.getByRole('button',{name:'Denim accent'}));
  await page.mouse.move(100,100);
  await page.locator('.fd-custom-accent').screenshot({path:'core-accent-light-palette-crop.png'});await page.screenshot({path:'core-accent-light-palette.png'});
@@ -58,7 +59,7 @@ const html=fs.readFileSync('views/meshcentralnewlook.handlebars','utf8').replace
  await trigger.click();
  assert.equal((await colorInput.inputValue()).toUpperCase(),'#AB7952');
  await mode.selectOption('dark');assert.equal(await page.getByRole('button',{name:'Forest green accent'}).getAttribute('aria-pressed'),'true');
- await page.getByRole('button',{name:'Use default color'}).click();assert.equal(await page.getByRole('button',{name:'Blue accent',exact:true}).getAttribute('aria-pressed'),'true');
+ await page.getByRole('button',{name:'Use default color'}).click();assert.equal(await page.getByRole('button',{name:'Royal blue accent',exact:true}).getAttribute('aria-pressed'),'true');
  await page.getByRole('button',{name:'Bento theme'}).click();assert.equal(await trigger.isVisible(),false);
  await page.getByRole('button',{name:'Core theme'}).click();assert.equal(await palette.isVisible(),false);
  assert.deepEqual(errors,[]);
